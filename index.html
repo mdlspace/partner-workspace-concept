@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Partner workspace: a concept for Real Estate Partner reporting</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f6f6f4; --concept-bg: #ecebe6; --mock: #c62828; --mock-bg: #fdeeed; --mock-border: #f2c4c0; --mock-ink: #7a1f1f; --surface: #ffffff; --raise: #fbfbfa; --ink: #191919; --ink2: #666666; --ink3: #8a8a8a;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10); --hover: rgba(11,11,11,0.045);
+    --s1: #257de0; --s2: #f47230; --muted-bar: #c9d6e6; --accent-ink: #1757ac; --accent-wash: #eef5fe;
+    --good: #0aac23; --good-text: #006c10; --bad-text: #b42324; --flag: #fff8e8;
+    --dot: #ffffff; --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page: #0b0b0b; --concept-bg: #141414; --mock: #e05252; --mock-bg: #2a1515; --mock-border: #4a2424; --mock-ink: #f3c1bd; --surface: #191919; --raise: #1f1f1f; --ink: #efefef; --ink2: #9c9c9c; --ink3: #7a7a7a;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --hover: rgba(255,255,255,0.06);
+      --s1: #338ced; --s2: #e76624; --muted-bar: #34404e; --accent-ink: #84b9f3; --accent-wash: #14243a;
+      --good-text: #53c556; --bad-text: #eb6263; --flag: #2a2414; --dot: #0b0b0b; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0b0b0b; --concept-bg: #141414; --mock: #e05252; --mock-bg: #2a1515; --mock-border: #4a2424; --mock-ink: #f3c1bd; --surface: #191919; --raise: #1f1f1f; --ink: #efefef; --ink2: #9c9c9c; --ink3: #7a7a7a;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --hover: rgba(255,255,255,0.06);
+    --s1: #338ced; --s2: #e76624; --muted-bar: #34404e; --accent-ink: #84b9f3; --accent-wash: #14243a;
+    --good-text: #53c556; --bad-text: #eb6263; --flag: #2a2414; --dot: #0b0b0b; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--page); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; line-height: 1.5; }
+  body.locked { overflow: hidden; }
+  button, select, input { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  .muted { color: var(--ink2); } .sm { font-size: 12.5px; }
+  .concept { background: var(--mock-bg); color: var(--mock-ink); font-size: 13px; border-bottom: 1px solid var(--mock-border); }
+  .concept .in { max-width: 1180px; margin: 0 auto; padding: 8px 24px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .concept .grow { flex: 1; min-width: 240px; }
+  .concept button { background: transparent; border: 1px solid var(--mock-border); border-radius: 999px; padding: 3px 11px; cursor: pointer; color: var(--mock-ink); font-size: 12.5px; }
+  .concept button.why { background: var(--mock); color: #fff; border-color: var(--mock); font-weight: 600; padding: 4px 14px; font-size: 13px; }
+  .concept button.why:hover { filter: brightness(1.08); }
+  .mock-pill { background: var(--mock); color: #fff; font-weight: 700; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .concept b { color: inherit; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  header.app { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 24px 0 16px; }
+  .logo { width: 52px; height: 52px; border-radius: 13px; background: var(--ink); color: var(--surface); display: grid; place-items: center; font-weight: 700; font-size: 18px; letter-spacing: -.02em; flex: none; }
+  .who .n { font-weight: 700; font-size: 28px; letter-spacing: -0.02em; line-height: 1.15; } .who .r { color: var(--ink2); font-size: 14.5px; margin-top: 2px; }
+  header.app .grow { flex: 1; }
+  .segc { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+  .seg-btn { border: 0; background: transparent; padding: 5px 12px; border-radius: 7px; cursor: pointer; font-size: 13px; color: var(--ink2); }
+  .seg-btn[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+  select { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; font-size: 13px; }
+  .btn { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 7px 12px; cursor: pointer; font-size: 13px; }
+  .btn:hover { background: var(--hover); }
+  .btn.on { background: var(--hover); }
+  .btn.primary { background: var(--accent-wash); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
+  .btn.primary:hover { filter: brightness(.97); }
+  .ghost { background: none; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; color: var(--ink2); }
+  .ghost.sm { font-size: 12px; padding: 1px 8px; }
+  .clockline { color: var(--ink2); font-size: 12.5px; display: flex; gap: 8px; align-items: center; }
+  .live { width: 8px; height: 8px; border-radius: 50%; background: var(--good); display: inline-block; }
+  .hero { padding: 22px 0 0; }
+  .hero h1 { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+  .metrics-cap { color: var(--ink2); font-size: 12.5px; margin: 2px 0 -6px; }
+  .askbar { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 8px 8px 8px 16px; box-shadow: var(--shadow); }
+  .askbar:focus-within { border-color: var(--s1); }
+  .askbar .spark { font-size: 18px; }
+  .askbar input { flex: 1; border: 0; outline: 0; background: transparent; font-size: 16px; padding: 8px 0; min-width: 0; }
+  .askbar button { background: var(--ink); color: var(--surface); border: 0; border-radius: 11px; padding: 9px 16px; cursor: pointer; font-weight: 600; }
+  .spark { color: var(--s1); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+  .chip { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13px; }
+  .chip:hover { background: var(--hover); }
+  .chip.sm { font-size: 12.5px; padding: 4px 10px; }
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0; }
+  @media (max-width: 860px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+  .metric { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 2px; }
+  
+  .m-l { color: var(--ink2); font-size: 12.5px; }
+  .m-v { font-size: 26px; font-weight: 650; letter-spacing: -0.01em; }
+  .m-s { font-size: 12.5px; color: var(--ink2); }
+  .m-s.up { color: var(--good-text); } .m-s.down { color: var(--bad-text); }
+  .answer { border-top: 1px solid var(--grid); margin-top: 14px; padding-top: 14px; animation: rise .25s ease; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .answer { animation: none; } .metric { transition: none; } }
+  .q-line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .q-text { font-weight: 650; font-size: 15.5px; }
+  .q-scope { margin-left: auto; font-size: 12px; color: var(--ink2); background: var(--hover); border-radius: 999px; padding: 1px 8px; }
+  .thinking { color: var(--ink2); display: flex; gap: 8px; align-items: center; }
+  .thinking .spark { animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .a-text p { margin: 0 0 8px; } .a-text ul { margin: 0 0 8px; padding-left: 18px; } .a-text li { margin: 2px 0; }
+  .viz { margin: 10px 0 4px; padding: 12px 14px; border: 1px solid var(--grid); border-radius: 12px; background: var(--raise); }
+  @media (max-width: 600px) { .viz { margin-left: 0; } }
+  .viz-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--ink2); margin-bottom: 8px; gap: 8px; }
+  .viz-note { color: var(--ink2); font-size: 12px; margin-top: 6px; }
+  .viz svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .viz .tick { fill: var(--ink2); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .viz .vlabel { fill: var(--ink); font-size: 11.5px; font-weight: 600; }
+  .viz .gridline { stroke: var(--grid); stroke-width: 1; } .viz .baseline { stroke: var(--axis); stroke-width: 1; }
+  .viz .bar { fill: var(--s1); } .viz .bar.muted { fill: var(--muted-bar); } .viz .bar.partial { opacity: .45; }
+  .viz .hit { fill: transparent; } .viz .hit:hover { fill: var(--hover); } .viz .hit:focus { outline: none; fill: var(--hover); }
+  .viz .dataline { fill: none; stroke: var(--s1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .viz .refline { fill: none; stroke: var(--ink2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  .viz .enddot { fill: var(--s1); stroke: var(--raise); stroke-width: 2; }
+  .viz .endlabel { fill: var(--ink2); font-size: 11.5px; } .viz .endlabel.strong { fill: var(--ink); font-weight: 650; }
+  .viz .hotdot { fill: var(--dot); pointer-events: none; }
+  .viz .legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--ink2); margin-top: 8px; }
+  .viz .legend .k { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .sw.s1 { background: var(--s1); } .sw.s2 { background: var(--s2); }
+  .viz .scale { display: inline-flex; height: 10px; width: 140px; border-radius: 2px; overflow: hidden; } .viz .scale span { flex: 1; }
+  .hbars { display: flex; flex-direction: column; gap: 2px; }
+  .hb-row { display: grid; grid-template-columns: minmax(120px, 230px) 1fr 90px; gap: 10px; align-items: center; padding: 4px 4px; border-radius: 6px; font-size: 13px; }
+  .hb-row:hover, .hb-row:focus { background: var(--hover); outline: none; }
+  .hb-sub { color: var(--ink2); font-size: 12px; }
+  .hb-track { height: 14px; }
+  .hb-bar { height: 14px; background: var(--s1); border-radius: 0 4px 4px 0; }
+  .hb-bar.ded { background: var(--s2); }
+  .hb-val { text-align: right; font-variant-numeric: tabular-nums; }
+  .seg { display: flex; gap: 2px; height: 28px; }
+  .seg div { border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 12px; font-weight: 600; color: #fff; min-width: 2px; }
+  .seg .s1 { background: var(--s1); } .seg .s2 { background: var(--s2); }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grid); font-size: 13px; vertical-align: top; }
+  th { color: var(--ink2); font-weight: 500; font-size: 12px; white-space: nowrap; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.mini td, table.mini th { padding: 6px 8px; }
+  .scrollx { overflow-x: auto; }
+  .a-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
+  @media (max-width: 600px) { .a-actions { margin-left: 0; } }
+  .how { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--grid); font-size: 13px; }
+  .how ol { margin: 0 0 8px; padding-left: 18px; }
+  pre { background: var(--raise); border: 1px solid var(--grid); border-radius: 8px; padding: 10px 12px; font-size: 12px; overflow-x: auto; margin: 0 0 6px; }
+  .follow { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 12px 0 0; }
+  @media (max-width: 600px) { .follow { margin-left: 0; } }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; }
+  .panel h2 { font-size: 13px; margin: 0 0 8px; font-weight: 650; }
+  .feed-item { padding: 10px 0; border-top: 1px solid var(--grid); }
+  .f-tag { font-size: 11.5px; color: var(--accent-ink); font-weight: 600; }
+  .f-h { font-weight: 600; margin: 2px 0; }
+  .f-s { color: var(--ink2); font-size: 12.5px; }
+  .linkish { background: none; border: 0; padding: 0; margin-top: 4px; color: var(--accent-ink); cursor: pointer; font-size: 12.5px; font-weight: 600; }
+  footer { color: var(--ink2); font-size: 12.5px; padding: 24px 0 48px; }
+  /* drawer */
+  .drawer { position: fixed; inset: 0; z-index: 40; }
+  .shade { position: absolute; inset: 0; background: rgba(0,0,0,.32); }
+  .sheet { position: absolute; top: 0; right: 0; bottom: 0; width: min(1040px, 100vw); background: var(--surface); box-shadow: -8px 0 32px rgba(0,0,0,.18); display: flex; flex-direction: column; }
+  .sheet-head { padding: 16px 20px 10px; border-bottom: 1px solid var(--grid); }
+  .sheet-head .t { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .sheet-head h2 { font-size: 17px; margin: 0; }
+  .match { margin-top: 8px; font-size: 13px; background: var(--accent-wash); color: var(--ink); border-radius: 8px; padding: 6px 10px; }
+  .match .ok { color: var(--good); font-weight: 700; }
+  .tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .tools input { flex: 1; min-width: 200px; border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px; background: var(--surface); }
+  .stats { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--ink2); margin-top: 10px; }
+  .stats b { color: var(--ink); }
+  .sheet-body { flex: 1; overflow: auto; padding: 0 20px; }
+  table.rows th { position: sticky; top: 0; background: var(--surface); z-index: 1; }
+  table.rows td { white-space: nowrap; font-size: 12.5px; }
+  table.rows td.note { white-space: normal; min-width: 200px; max-width: 300px; color: var(--ink2); }
+  table.rows tr.flag td { background: var(--flag); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  .sheet-foot { padding: 10px 20px; border-top: 1px solid var(--grid); display: flex; gap: 10px; align-items: center; }
+  .sheet-foot .grow { flex: 1; color: var(--ink2); font-size: 12.5px; }
+  /* notes */
+  .notes .sheet { width: min(620px, 100vw); }
+  .notes .sheet-body { padding: 4px 24px 32px; }
+  .notes h3 { font-size: 14px; margin: 20px 0 6px; }
+  .notes p, .notes li { font-size: 13.5px; }
+  .notes ol, .notes ul { padding-left: 20px; margin: 4px 0; } .notes li { margin: 5px 0; }
+  .road { display: grid; grid-template-columns: 70px 1fr; gap: 6px 12px; font-size: 13.5px; }
+  .road b { color: var(--accent-ink); }
+  #tip { position: fixed; pointer-events: none; z-index: 60; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12.5px; box-shadow: var(--shadow); max-width: 280px; display: none; }
+  #tip .tv { font-weight: 650; font-size: 14px; } #tip .tl { color: var(--ink2); }
+  @media (max-width: 600px) { .wrap { padding: 0 14px; } .who .n { font-size: 23px; } .logo { width: 44px; height: 44px; } .hb-row { grid-template-columns: minmax(100px, 1fr) 1fr 76px; } }
+
+  /* v3 additions */
+  .connect-banner { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 6px 6px 6px 10px; margin: 0 0 8px; }
+  .cb-icon { width: 24px; height: 24px; border-radius: 7px; background: var(--accent-wash); color: var(--accent-ink); display: grid; place-items: center; font-size: 13px; font-weight: 700; flex: none; }
+  .cb-text { flex: 1; min-width: 220px; font-size: 13px; color: var(--ink2); }
+  .cb-text b { color: var(--ink); font-weight: 600; }
+  .btn.solid { background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 600; }
+  .btn.solid:hover { filter: brightness(1.15); background: var(--ink); }
+  .btn.sm { font-size: 12.5px; padding: 5px 10px; }
+  .statusline { color: var(--ink2); font-size: 12.5px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .statusline .linkish { margin: 0; }
+  .statusline .grow-gap { flex: 1; }
+  .m-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .info { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--axis); background: transparent; color: var(--ink2); font-size: 11px; font-weight: 700; font-style: italic; font-family: Georgia, serif; cursor: help; display: grid; place-items: center; padding: 0; flex: none; }
+  .info:hover, .info:focus-visible { background: var(--hover); color: var(--ink); }
+  .m-act { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .mini { font-size: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 3px 8px; cursor: pointer; color: var(--ink); }
+  .mini:hover { background: var(--hover); }
+  .mini.ai { color: var(--accent-ink); }
+  .row2 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr); gap: 16px; align-items: start; margin-bottom: 16px; }
+  @media (max-width: 900px) { .row2 { grid-template-columns: minmax(0, 1fr); } }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; }
+  .panel > h2, .sec-head h2 { font-size: 15px; margin: 0 0 4px; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+  .sec-sub { color: var(--ink2); font-size: 13px; margin: 0 0 12px; }
+  .ai-tag { font-size: 11px; font-weight: 600; color: var(--accent-ink); background: var(--accent-wash); border-radius: 999px; padding: 1px 8px; }
+  .askbar { box-shadow: none; }
+  .empty { color: var(--ink2); font-size: 13px; background: var(--raise); border: 1px dashed var(--axis); border-radius: 10px; padding: 12px 14px; margin-top: 14px; }
+  .empty b { color: var(--ink); }
+  .q-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .q-scope { margin-left: auto; }
+  .x { border: 0; background: var(--hover); border-radius: 50%; width: 26px; height: 26px; cursor: pointer; font-size: 16px; line-height: 1; color: var(--ink2); }
+  .x:hover { color: var(--ink); }
+  .ai-label { font-size: 12px; color: var(--accent-ink); background: var(--accent-wash); border-radius: 8px; padding: 5px 10px; margin-bottom: 10px; display: inline-block; }
+  .dl-row { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; cursor: pointer; margin-bottom: 8px; }
+  .dl-row:hover { background: var(--hover); }
+  .dl-ic { width: 28px; height: 28px; border-radius: 8px; background: var(--hover); display: grid; place-items: center; flex: none; font-weight: 700; }
+  .dl-t { display: flex; flex-direction: column; font-weight: 600; font-size: 13.5px; }
+  .dl-m { font-weight: 400; font-size: 12px; color: var(--ink2); }
+  .dl-more { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+  a.linkish { text-decoration: none; }
+  .dl-more .linkish { text-align: left; }
+  .feed { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 860px) { .feed { grid-template-columns: 1fr; } }
+  .feed-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+  .f-act { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
+  .sec-label { font-size: 12px; color: var(--ink2); text-transform: uppercase; letter-spacing: .05em; margin: 20px 0 8px; font-weight: 600; }
+  .explorer { margin-bottom: 16px; }
+  .ex-filters { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; padding: 12px 0; border-top: 1px solid var(--grid); border-bottom: 1px solid var(--grid); }
+  @media (max-width: 900px) { .ex-filters { grid-template-columns: 1fr; } }
+  .flabel { display: block; font-size: 12px; color: var(--ink2); font-weight: 600; margin-bottom: 6px; }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .chip.sel { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .range { font-size: 13px; color: var(--ink2); display: flex; gap: 6px; align-items: center; }
+  .checks { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+  .checks.row { flex-direction: row; flex-wrap: wrap; gap: 4px 14px; }
+  .ex-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .ex-bar input[type=search] { flex: 1; min-width: 220px; border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px; background: var(--surface); }
+  .ex-bar input:disabled { opacity: .5; }
+  details.cols { position: relative; }
+  details.cols summary { list-style: none; cursor: pointer; }
+  details.cols summary::-webkit-details-marker { display: none; }
+  details.cols > div { position: absolute; z-index: 5; top: 38px; left: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); padding: 10px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; width: 300px; font-size: 13px; }
+  .api-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  @media (max-width: 900px) { .api-box { grid-template-columns: 1fr; } }
+  .api-h { font-size: 12px; font-weight: 600; color: var(--ink2); margin-bottom: 4px; }
+  .api-note { grid-column: 1 / -1; }
+  .ex-table { margin-top: 8px; max-height: 520px; overflow: auto; border: 1px solid var(--grid); border-radius: 10px; }
+  .ex-table table.rows th { background: var(--surface); }
+  .ex-foot { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .ex-foot span { flex: 1; color: var(--ink2); font-size: 12.5px; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  @media (max-width: 600px) { .opts { grid-template-columns: 1fr; } }
+  .opt { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .opt-h { display: flex; justify-content: space-between; width: 100%; gap: 8px; align-items: baseline; }
+  .pill { font-size: 11px; border: 1px solid var(--border); border-radius: 999px; padding: 0 7px; color: var(--ink2); white-space: nowrap; }
+  .pill.on { color: var(--good-text); border-color: currentColor; }
+  .checklist { padding-left: 18px; margin: 0; }
+  .checklist li { padding: 3px 0; font-size: 13.5px; }
+  .checklist .ok, .match .ok { color: var(--good); font-weight: 700; }
+  .convo { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+  .convo > div { border-radius: 10px; padding: 8px 12px; font-size: 13.5px; }
+  .c-who { display: block; font-size: 11.5px; color: var(--ink2); font-weight: 600; margin-bottom: 3px; }
+  .c-user { background: var(--hover); }
+  .c-tool { border: 1px solid var(--grid); }
+  .c-tool pre { margin: 0; background: transparent; border: 0; padding: 0; }
+  .c-ai { background: var(--accent-wash); }
+  .defs { display: grid; grid-template-columns: 140px 1fr; gap: 8px 16px; margin: 0; font-size: 13.5px; }
+  .defs dt { font-weight: 600; } .defs dd { margin: 0; color: var(--ink2); }
+  @media (max-width: 600px) { .defs { grid-template-columns: 1fr; gap: 2px; } .defs dd { margin-bottom: 8px; } }
+
+  /* v5 additions */
+  .trail { margin: 10px 0 4px; }
+  .trail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+  .trail-head h2 { font-size: 16px; margin: 0 0 2px; font-weight: 650; }
+  .trail-head .sec-sub { margin: 0; }
+  .tie { font-size: 12.5px; font-weight: 600; color: var(--good-text); border: 1px solid currentColor; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+  .tchk { color: var(--good); font-weight: 700; }
+  .tsteps { display: grid; grid-template-columns: 1fr 18px 1fr 18px 1fr 18px 1fr; gap: 6px; align-items: stretch; }
+  .tstep { background: var(--raise); border: 1px solid var(--grid); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+  .tn { font-size: 12px; color: var(--ink2); }
+  .tv { font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+  .td { font-size: 12px; color: var(--ink2); flex: 1; margin-bottom: 6px; }
+  .tarrow { display: grid; place-items: center; color: var(--ink3); font-size: 15px; }
+  .tie-line { font-size: 12.5px; color: var(--ink2); margin-top: 10px; }
+  @media (max-width: 900px) { .tsteps { grid-template-columns: 1fr 1fr; } .tarrow { display: none; } }
+  @media (max-width: 480px) { .tsteps { grid-template-columns: 1fr; } }
+  .num-badge { width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--surface); font-size: 11.5px; font-weight: 700; display: inline-grid; place-items: center; flex: none; }
+  .ai-sec { margin-bottom: 16px; }
+  .ai-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; align-items: start; }
+  @media (max-width: 900px) { .ai-grid { grid-template-columns: minmax(0, 1fr); } }
+  .ai-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 8px; }
+  .ai-sec .convo { margin: 0; }
+  .convo pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .c-match { font-size: 12.5px; color: var(--ink2); padding: 2px 4px !important; }
+  .quiet-link { background: none; border: 0; padding: 0; color: var(--ink2); font-size: 12.5px; cursor: pointer; text-decoration: underline; text-decoration-color: var(--axis); text-underline-offset: 2px; }
+  .quiet-link:hover, .quiet-link:focus-visible { color: var(--ink); }
+  .a-report { margin-top: 10px; text-align: right; }
+  .sheet-foot .quiet-link { margin-right: 8px; }
+  .cform label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 600; margin: 14px 0; }
+  .cform select, .cform textarea { font: inherit; font-weight: 400; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: var(--surface); color: var(--ink); }
+  .cform label.inline { flex-direction: row; align-items: baseline; gap: 6px; font-weight: 400; color: var(--ink2); flex-wrap: wrap; }
+  .cform-actions { display: flex; gap: 12px; align-items: center; }
+  .cdone { margin-top: 14px; }
+  .section-h { font-size: 16px; font-weight: 650; margin: 22px 0 2px; }
+  .section-h + .metrics-cap { margin-top: 0; }
+  .help-row { margin: 4px 0 0; }
+</style>
+</head>
+<body>
+<div class="concept" role="note"><div class="in">
+  <span class="mock-pill">Concept mock</span>
+  <span class="grow">Built by <b>Matt Lace</b> with AI · made-up partner and sample data · not a Metropolis product</span>
+  <button id="notesBtn" class="why">Read my design rationale →</button>
+  <button id="themeBtn">Dark mode</button>
+</div></div>
+
+<div class="wrap">
+  <header class="app">
+    <div class="logo" aria-hidden="true">HP</div>
+    <div class="who"><div class="n">Harbor Point Properties</div><div class="r">Partner workspace · 3 properties · 1,450 spaces</div></div>
+    <span class="grow"></span>
+    <div class="segc" role="group" aria-label="View as">
+      <button class="seg-btn" data-role="asset" aria-pressed="true">Asset manager</button>
+      <button class="seg-btn" data-role="pm" aria-pressed="false">Property manager</button>
+    </div>
+    <select id="scopeSel" aria-label="Property"></select>
+  </header>
+
+  <div class="connect-banner">
+    <span class="cb-icon" aria-hidden="true">⇄</span>
+    <span class="cb-text"><b>Use this data in your own tools.</b> Download it, schedule it, or connect BI tools and AI assistants (API or MCP). Read-only and logged.</span>
+    <button class="btn sm" id="connectBtn">Connect your tools →</button>
+  </div>
+  <div class="statusline" id="statusLine"></div>
+
+
+  <section class="hero">
+    <h1 id="greet"></h1>
+  </section>
+
+  <section class="panel trail" id="trail" aria-label="November key metrics"></section>
+
+  <h2 class="section-h">Current state</h2>
+  <div class="metrics-cap" id="metricsCap"></div>
+  <section class="metrics" id="metrics" aria-label="Key numbers"></section>
+
+  <div class="sec-label">Worth knowing</div>
+  <section class="feed" id="feed" aria-label="Worth knowing"></section>
+
+  <div class="sec-label">Three ways to go deeper</div>
+  <div class="row2">
+    <section class="panel" id="askPanel">
+      <h2><span class="num-badge">1</span> Ask in plain English <span class="ai-tag">AI</span></h2>
+      <form class="askbar" id="askForm" role="search">
+        <span class="spark" aria-hidden="true">✦</span>
+        <input id="askInput" aria-label="Ask a question about your properties" autocomplete="off">
+        <button type="submit">Ask</button>
+      </form>
+      <div class="chips" id="chips"></div>
+      <div id="answer" aria-live="polite"></div>
+    </section>
+    <aside class="panel">
+      <h2><span class="num-badge">2</span> Your data</h2>
+      <p class="sec-sub">For Excel or Google Sheets. Same numbers as this page.</p>
+      <div id="quickDl"></div>
+      <div class="dl-more">
+        <a class="linkish" href="#explorer">Choose exactly what to download ↓</a>
+        <button class="linkish" type="button" onclick="document.getElementById('connectBtn').click()">Get it delivered or connect a tool →</button>
+      </div>
+    </aside>
+  </div>
+
+
+  <section class="panel ai-sec" id="aiSec">
+    <div class="ai-grid">
+      <div>
+        <h2><span class="num-badge">3</span> Connect your own tools and AI <span class="pill">Concept</span></h2>
+        <p class="sec-sub">Connect BI tools through an API and AI assistants through MCP. They read the same visits, with the same definitions.</p>
+        <ul class="checklist">
+          <li>Read-only. Nothing can be changed or charged.</li>
+          <li>Harbor Point properties only. A property manager's connection sees only their property.</li>
+          <li>Definitions travel with the data, so every tool counts revenue the same way.</li>
+          <li>Plates are masked, and every request is logged where the partner can see it.</li>
+        </ul>
+        <div class="ai-btns"><button class="btn solid" id="aiOptions" type="button">Connection options and access log</button><button class="btn" id="aiExplorer" type="button">See any table as an API or MCP request</button></div>
+        <p class="muted sm">The parking MCP servers I could find share public data, such as space availability. This one would give a partner governed access to their own revenue and visits.</p>
+      </div>
+      <div class="convo" id="aiConvo" aria-label="Example: an AI assistant using the connection"></div>
+    </div>
+  </section>
+
+  <section class="panel explorer" id="explorer">
+    <div class="sec-head"><h2>Explore and download</h2><p class="sec-sub">Pick exactly the visits you want, check them here, and download.</p></div>
+    <div class="ex-filters">
+      <div><span class="flabel">Dates</span><div class="presets" id="exPresets"></div><div class="range"><select id="exFrom" aria-label="From"></select> to <select id="exTo" aria-label="To"></select></div></div>
+      <div><span class="flabel">Visit types</span><div class="checks row" id="exTypes"></div></div>
+      <div><span class="flabel">Show</span><div class="checks">
+        <label><input type="radio" name="lvl" value="visits" checked> Every visit</label>
+        <label><input type="radio" name="lvl" value="daily"> Daily totals by property</label>
+        <label><input type="checkbox" id="exIssues"> Only visits with an issue</label>
+      </div></div>
+    </div>
+    <div class="ex-bar">
+      <input type="search" id="exSearch" placeholder="Search plate, visit ID, tenant, status or note…" aria-label="Search visits">
+      <details class="cols" id="exColsWrap"><summary class="btn">Columns</summary><div id="exCols"></div></details>
+      <button class="btn solid" id="exCsv">⬇ Download CSV</button>
+      <button class="btn" id="exApi" aria-expanded="false">{ } Same request as API or MCP</button>
+    </div>
+    <div class="api-box" id="exApiBox" hidden></div>
+    <div class="stats" id="exStats"></div>
+    <div class="ex-table" id="exTable"></div>
+    <div class="ex-foot"><span id="exPage"></span><button class="btn" id="exPrev">‹ Prev</button><button class="btn" id="exNext">Next ›</button></div>
+  </section>
+
+  <div class="help-row"><button class="quiet-link" id="helpLink" type="button">Questions about your data? Contact your account team</button></div>
+
+  <footer>Concept by Matt Lace, December 2026, built with AI. Harbor Point Properties, its properties, tenants and every number here are made-up sample data, generated in the page. The assistant's answers are scripted for the demo, but every number in them is calculated from the sample visits. This is not a Metropolis product and shows no real partner's data.</footer>
+</div>
+
+<div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="ddTitle">
+  <div class="shade"></div>
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="t"><div><h2 id="ddTitle"></h2><div class="muted sm" id="ddScope"></div></div><button class="btn close">Close</button></div>
+      <div class="match" id="ddMatch"></div>
+      <div class="tools"><input id="ddSearch" placeholder="Search by plate, visit ID, property, status or note…" aria-label="Search rows"><button class="btn solid" id="ddCsv">⬇ Download CSV</button></div>
+      <div class="stats" id="ddStats"></div>
+    </div>
+    <div class="sheet-body" id="ddTable"></div>
+    <div class="sheet-foot"><span class="grow" id="ddPage"></span><button class="quiet-link" id="ddReport" type="button">Something look wrong? Report it</button><button class="btn" id="ddPrev">‹ Prev</button><button class="btn" id="ddNext">Next ›</button></div>
+  </div>
+</div>
+
+<div class="drawer notes" id="connect" hidden role="dialog" aria-modal="true" aria-labelledby="connectTitle">
+  <div class="shade"></div>
+  <div class="sheet">
+    <div class="sheet-head"><div class="t"><div><h2 id="connectTitle">Connect your tools and AI</h2><div class="muted sm">Concept · what partners could switch on</div></div><button class="btn close">Close</button></div></div>
+    <div class="sheet-body" id="connectBody"></div>
+  </div>
+</div>
+
+<div class="drawer notes" id="defs" hidden role="dialog" aria-modal="true" aria-labelledby="defsTitle">
+  <div class="shade"></div>
+  <div class="sheet">
+    <div class="sheet-head"><div class="t"><div><h2 id="defsTitle">How we count</h2><div class="muted sm">The same definitions apply on this page, in downloads and in connected tools</div></div><button class="btn close">Close</button></div></div>
+    <div class="sheet-body" id="defsBody"></div>
+  </div>
+</div>
+
+<div class="drawer notes" id="notes" hidden role="dialog" aria-modal="true" aria-labelledby="notesTitle">
+  <div class="shade"></div>
+  <div class="sheet">
+    <div class="sheet-head"><div class="t"><div><h2 id="notesTitle">Why this design</h2><div class="muted sm">My thinking behind this mock · Matt Lace</div></div><button class="btn close">Close</button></div></div>
+    <div class="sheet-body">
+      <h3>Where I started</h3>
+      <p>Partners already get dashboards and monthly reports, so why is reporting still a friction point? My hypothesis, to validate with partners:</p>
+      <ol>
+        <li><b>Dashboards only answer the questions someone thought to build for.</b> Real questions are specific, like "why was Tuesday down at Cedar?" So partners email their account manager, wait, and get a one-off answer back.</li>
+        <li><b>If you can't open a total, you have to take it on faith.</b> With checkout-free parking there are no tickets or gate counts to check, so the camera count can feel like a black box.</li>
+        <li><b>Partners hear bad news from the wrong person.</b> A tenant complains about a double charge before we tell them.</li>
+      </ol>
+      <h3>What's already out there</h3>
+      <p>Revenue and occupancy dashboards are common (Metropolis, SP+ Sphere iQ, LAZ, Flash, AirGarage), and AI Q&amp;A is starting to show up (Parking Base, JustPark). So I focused on what I didn't find:</p>
+      <ul>
+        <li><b>A trail you can open,</b> from the exit camera to the charge, the settlement and the deposit.</li>
+        <li><b>Governed access for partners' own tools.</b> Their BI tools and AI assistants (via MCP) read the same data, scoped to their properties and logged. The parking MCP servers I found only cover public data like availability.</li>
+        <li><b>Problems surfaced first,</b> with what we did about them, before a tenant brings them up.</li>
+      </ul>
+      <p class="muted">Based on public vendor materials, Dec 2026. The goal is to build on Metropolis's dashboard, not replace it.</p>
+      <h3>How I'd build it</h3>
+      <p>A clear report partners can use now, and the AI access they'll want later, should sit on one data layer: reconciled visits, shared definitions, permissions and an audit log. Build the report on it first, and the near-term work moves the long-term vision forward.</p>
+      <div class="road">
+        <b>Now</b><span>A clear report, with the data behind every number and downloads.</span>
+        <b>Next</b><span>Plain-English questions, alerts and scheduled delivery.</span>
+        <b>Later</b><span>API and MCP access for partners' own BI tools and AI assistants.</span>
+      </div>
+      <h3>Principles I held to</h3>
+      <ul>
+        <li><b>Transparency first.</b> Every number shows how it's counted and opens to its data. AI answers are labeled and show their query.</li>
+        <li><b>AI is optional.</b> Partners can read the numbers, ask, or download the data and check it themselves.</li>
+        <li><b>The database does the math.</b> The model writes the sentences, never the numbers. If the data isn't there, it says so (try asking "Was it the same last year?").</li>
+        <li><b>Easy to flag an issue, without pushing people to support.</b></li>
+      </ul>
+      <h3>What I'd test first</h3>
+      <ol>
+        <li>What did you last email us about, and how long did the answer take?</li>
+        <li>What do you check our numbers against each month?</li>
+        <li>Where do you want this data: here, a PDF, your BI tool or your own AI assistant?</li>
+      </ol>
+      <p class="muted">I built this with AI. The data is made up and the AI answers are scripted, but every number comes from the same sample visits.</p>
+    </div>
+  </div>
+</div>
+
+<div class="drawer notes" id="contact" hidden role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+  <div class="shade"></div>
+  <div class="sheet">
+    <div class="sheet-head"><div class="t"><div><h2 id="contactTitle">Contact your account team</h2><div class="muted sm">Replies by email, usually within one business day (sample)</div></div><button class="btn close">Close</button></div></div>
+    <div class="sheet-body">
+      <form id="contactForm" class="cform">
+        <label>What is this about?<select id="cTopic"><option>A question about my data</option><option>Report a problem with the data</option><option>Something else</option></select></label>
+        <label>Message<textarea id="cMsg" rows="5" placeholder="What would you like to ask or flag?"></textarea></label>
+        <label class="inline"><input type="checkbox" id="cAttach" checked> Attach what I'm looking at: <span id="cContext"></span></label>
+        <div class="cform-actions"><button class="btn solid" type="submit">Send</button><span class="muted sm">Demo only. Nothing is sent.</span></div>
+      </form>
+      <div id="contactDone" class="cdone" hidden></div>
+    </div>
+  </div>
+</div>
+
+<div id="tip" role="tooltip"></div>
+<script>
+// Sample data generator: every figure in the workspace is computed from these rows.
+(function (root) {
+  'use strict';
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function hash(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+  const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
+  const dowOf = (y, m, d) => new Date(y, m, d).getDay();
+
+  const FACS = [
+    { id: 'cedar', name: 'Cedar Plaza', short: 'Cedar Plaza', kind: 'Office tower', spaces: 620, profile: 'office',
+      members: { 9: 405, 10: 412, 11: 415 }, memberPrice: 245, valShare: 0.16, valRate: 9, opex: 46800,
+      tenants: [['Copperleaf Law', 4], ['Summit Capital', 3], ['Brightline Dental', 2], ['Kestrel Café', 1]],
+      rateText: '$8 first hour, $5 each hour after, $32 daily max' },
+    { id: 'lakeside', name: 'Lakeside Medical', short: 'Lakeside Medical', kind: 'Medical center', spaces: 480, profile: 'medical',
+      members: { 9: 184, 10: 186, 11: 187 }, memberPrice: 180, valShare: 0.3, valRate: 6, opex: 38200,
+      tenants: [['Bayview Imaging', 4], ['Little Oaks Pediatrics', 3], ['Harbor Heart Clinic', 3]],
+      rateText: '$4 an hour, $18 daily max' },
+    { id: 'alder', name: 'Alder & 5th', short: 'Alder & 5th', kind: 'Retail and events', spaces: 350, profile: 'retail',
+      members: { 9: 62, 10: 64, 11: 65 }, memberPrice: 210, valShare: 0.12, valRate: 5, opex: 31500,
+      tenants: [['Marquee Cinema', 4], ['Fern & Field Market', 3], ['Tidewater Grill', 2]],
+      rateText: '$5 an hour, $28 daily max, $35 flat on event nights' },
+  ];
+  const BASE = { office: [70, 560, 575, 580, 570, 500, 85], medical: [430, 800, 815, 810, 800, 770, 450], retail: [520, 400, 410, 430, 480, 560, 470] };
+  const HOLI = {
+    office: { 'Thanksgiving': 0.1, 'Day after Thanksgiving': 0.35, 'Thanksgiving week': 0.85 },
+    medical: { 'Thanksgiving': 0.5, 'Day after Thanksgiving': 0.8, 'Thanksgiving week': 0.95 },
+    retail: { 'Thanksgiving': 0.45, 'Day after Thanksgiving': 1.35, 'Thanksgiving week': 1.0 },
+  };
+  function holidays(y, m) {
+    const H = {};
+    if (m === 10) { let c = 0, d; for (d = 1; d <= 30; d++) if (dowOf(y, 10, d) === 4 && ++c === 4) break; H[d - 3] = H[d - 2] = H[d - 1] = 'Thanksgiving week'; H[d] = 'Thanksgiving'; H[d + 1] = 'Day after Thanksgiving'; }
+    return H;
+  }
+  function price(f, stay, isEvent) {
+    if (stay <= 15) return 0;
+    if (isEvent) return 35;
+    const hrs = Math.ceil(stay / 60);
+    if (f.id === 'cedar') return Math.min(32, 8 + 5 * (hrs - 1));
+    if (f.id === 'lakeside') return Math.min(18, 4 * hrs);
+    return Math.min(28, 5 * hrs);
+  }
+  const INQ_REASONS = ['Charged for a short stay', "Didn't recognize the charge", 'Validation not applied', 'Wrong vehicle or plate', 'Receipt or fee question'];
+
+  // now = {day, min} cuts the last day off at a time; rows still parked go to `parked`
+  function buildMonth(y, m, now) {
+    const H = holidays(y, m), nd = daysIn(y, m);
+    const txns = [], parked = [], inquiries = [];
+    let seq = 0;
+    FACS.forEach((f, fi) => {
+      const r = rng(hash(y + '-' + m + '-' + f.id));
+      const nrm = (mu, sd) => { const u = 1 - r(), v = r(); return mu + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+      const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+      const plate = () => String.fromCharCode(65 + Math.floor(r() * 26), 65 + Math.floor(r() * 26), 65 + Math.floor(r() * 26)) + '•' + (10 + Math.floor(r() * 90));
+      const tw = f.tenants.reduce((a, t) => a + t[1], 0);
+      const pickTenant = () => { let x = r() * tw; for (let i = 0; i < f.tenants.length; i++) { x -= f.tenants[i][1]; if (x <= 0) return i; } return 0; };
+      const members = f.members[m];
+      for (let d = 1; d <= (now ? now.day : nd); d++) {
+        const dow = dowOf(y, m, d), hol = H[d] || null, hf = hol ? HOLI[f.profile][hol] : 1;
+        const wkend = dow === 0 || dow === 6;
+        const n = Math.round(BASE[f.profile][dow] * hf * (1 + (r() - 0.5) * 0.08));
+        const add = (tin, stay, type, extra) => {
+          tin = Math.round(clamp(tin, 5 * 60, 23 * 60)); stay = Math.round(clamp(stay, 5, 23 * 60 + 55 - tin));
+          const t = { id: 'P' + (m + 1) + '-' + String(++seq).padStart(6, '0'), mo: m, f: fi, d, dow, tin, tout: tin + stay, stay, type, price: 0, paid: 0, tenant: null, tenantAmt: 0, status: 'ok', plate: plate(), hol };
+          if (extra) Object.assign(t, extra);
+          if (type === 'card' || type === 'event') { t.price = price(f, stay, type === 'event'); if (t.price === 0) t.type = 'grace'; t.paid = t.price; }
+          if (type === 'validated') { t.tenant = pickTenant(); t.tenantAmt = f.valRate; }
+          if (now && d === now.day) { if (tin > now.min) return; if (t.tout > now.min) { parked.push(t); return; } }
+          txns.push(t);
+        };
+        // members
+        const att = f.profile === 'office' ? (wkend ? 0.06 : dow === 5 ? 0.66 : 0.78) * (hol === 'Thanksgiving' ? 0.1 : hol === 'Day after Thanksgiving' ? 0.3 : 1)
+          : f.profile === 'medical' ? (wkend ? 0.45 : 0.7) : 0.45;
+        const nm = Math.round(members * att * (1 + (r() - 0.5) * 0.06));
+        for (let i = 0; i < nm; i++) {
+          if (f.profile === 'retail') add(nrm(11 * 60, 90), nrm(7 * 60, 90), 'member');
+          else add(nrm(f.profile === 'office' ? 8.2 * 60 : 7.3 * 60, 40), nrm(8.8 * 60, 60), 'member');
+        }
+        for (let i = 0; i < n; i++) {
+          let tin, stay, commuter = false;
+          if (f.profile === 'office') {
+            if (!wkend && r() < 0.35) { commuter = true; tin = nrm(8.3 * 60, 35); stay = nrm(8.6 * 60, 55); }
+            else if (wkend) { tin = 9 * 60 + r() * 11 * 60; stay = Math.exp(nrm(Math.log(110), 0.6)); }
+            else { tin = 9 * 60 + r() * 8 * 60; stay = Math.exp(nrm(Math.log(85), 0.6)); }
+          } else if (f.profile === 'medical') {
+            if (r() < (wkend ? 0.15 : 0.2)) { commuter = true; tin = nrm(7.2 * 60, 50); stay = nrm(9 * 60, 80); }
+            else { tin = 7.5 * 60 + Math.abs(nrm(0, 1)) * 3.2 * 60 + r() * 4 * 60; stay = Math.exp(nrm(Math.log(80), 0.5)); }
+          } else {
+            const eve = (dow === 5 || dow === 6) ? 0.55 : 0.35;
+            if (r() < eve) { tin = nrm(18.3 * 60, 70); stay = Math.exp(nrm(Math.log(140), 0.35)); }
+            else { tin = 10 * 60 + r() * 7 * 60; stay = Math.exp(nrm(Math.log(95), 0.5)); }
+          }
+          if (r() < 0.024) stay = 3 + r() * 11; // grace exits
+          const validated = !commuter && stay > 15 && r() < f.valShare;
+          add(tin, stay, validated ? 'validated' : 'card');
+        }
+        if (f.profile === 'retail' && dow === 6) {
+          const ne = Math.round(110 + r() * 30);
+          for (let i = 0; i < ne; i++) add(nrm(18.4 * 60, 30), nrm(3.4 * 60, 25), 'event');
+        }
+      }
+    });
+    // payment outcomes, refunds, chargebacks
+    const r2 = rng(hash('outcomes' + y + m));
+    for (const t of txns) {
+      if (!(t.type === 'card' || t.type === 'event') || t.price === 0) continue;
+      const x = r2();
+      if (x < 0.0042) { if (r2() < 0.8) { t.status = 'recovered'; t.retryHrs = 2 + Math.floor(r2() * 46); } else { t.status = 'collections'; t.paid = 0; } }
+      else if (x < 0.0048) { t.status = 'refunded'; t.paid = 0; }
+      else if (x < 0.0051) { const y2 = r2(); if (y2 < 0.5) t.status = 'cb_won'; else if (y2 < 0.75) { t.status = 'cb_lost'; t.paid = 0; } else t.status = 'cb_pending'; }
+    }
+    // duplicates: an extra charge row, refunded automatically
+    const dupPlan = [2, 1, 1];
+    const dups = [];
+    FACS.forEach((f, fi) => {
+      const pool = txns.filter((t) => t.f === fi && t.type === 'card' && t.price > 0 && t.status === 'ok');
+      for (let i = 0; i < dupPlan[fi]; i++) {
+        const src = pool[Math.floor(r2() * pool.length)];
+        const dup = Object.assign({}, src, { id: src.id + '-D', status: 'duplicate', paid: 0, dupOf: src.id, refundMin: 2 + Math.floor(r2() * 8) });
+        dups.push(dup);
+      }
+    });
+    txns.push(...dups);
+    // driver questions
+    let q = 0;
+    for (const t of txns) {
+      if (t.type === 'member' || t.type === 'validated' || t.status === 'duplicate') continue;
+      const refunded = t.status === 'refunded';
+      if (!refunded && r2() > 0.0013) continue;
+      let reason;
+      if (refunded) reason = r2() < 0.5 ? 'Validation not applied' : r2() < 0.6 ? 'Wrong vehicle or plate' : 'Charged for a short stay';
+      else if (t.type === 'grace') reason = 'Receipt or fee question';
+      else reason = INQ_REASONS[[0, 1, 1, 4, 4, 4][Math.floor(r2() * 6)]];
+      const open = !refunded && now && t.d >= now.day - 1 && r2() < 0.7;
+      inquiries.push({ id: 'Q-' + (m + 1) + '-' + String(++q).padStart(4, '0'), txn: t.id, f: t.f, d: t.d, reason, status: open ? 'Open' : 'Answered',
+        outcome: open ? '—' : refunded ? 'Refunded' : reason === 'Receipt or fee question' ? 'Receipt sent' : 'Explained', days: open ? null : refunded ? 1 + Math.floor(r2() * 2) : Math.floor(r2() * 3) });
+    }
+    txns.sort((a, b) => a.d - b.d || a.tout - b.tout);
+    return { y, m, nd, H, txns, parked, inquiries, now };
+  }
+  root.PartnerData = { FACS, buildMonth, price };
+})(typeof window !== 'undefined' ? window : module.exports);
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const { FACS } = PartnerData;
+  const NOW = { day: 1, min: 14 * 60 + 15 }; // demo clock: Tue Dec 1, 2026, 2:15 PM
+  const NOV = PartnerData.buildMonth(2026, 10, null); // closed month
+  const OCT = PartnerData.buildMonth(2026, 9, null);
+  const DEC = PartnerData.buildMonth(2026, 11, NOW); // today so far
+  const FULL_TO = NOV.nd;
+  const TODAY_DOW = new Date(2026, 11, NOW.day).getDay();
+
+  // ---------- helpers ----------
+  const $ = (id) => document.getElementById(id);
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') n.className = v; else if (k === 'style') n.style.cssText = v;
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v);
+    }
+    for (const k of kids.flat()) if (k != null && k !== false) n.append(k.nodeType ? k : document.createTextNode(String(k)));
+    return n;
+  }
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function s(tag, attrs, text) { const n = document.createElementNS(SVGNS, tag); if (attrs) for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (text != null) n.textContent = text; return n; }
+  const money = (n, cents) => (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 });
+  const kmoney = (n) => Math.abs(n) >= 1e6 ? '$' + (n / 1e6).toFixed(2) + 'M' : Math.abs(n) >= 1e4 ? '$' + Math.round(n / 1e3) + 'K' : money(n);
+  const num = (n) => Math.round(n).toLocaleString('en-US');
+  const pct = (x, d = 0) => (x * 100).toFixed(d) + '%';
+  const signPct = (x, d = 0) => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(d) + '%';
+  const B = (t) => el('b', null, t);
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const DOWL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const clock = (min) => { const h = Math.floor(min / 60) % 24, m = min % 60; return (h % 12 === 0 ? 12 : h % 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
+  const hr = (h) => (h % 12 === 0 ? 12 : h % 12) + (h % 24 < 12 ? ' AM' : ' PM');
+  const hrs = (h) => (h % 12 === 0 ? 12 : h % 12) + (h % 24 < 12 ? 'a' : 'p');
+  const dur = (m) => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' m';
+  const median = (a) => { if (!a.length) return 0; const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
+  const facName = (i) => FACS[i].name;
+  const scopeName = (sc) => sc === 'all' ? 'all properties' : FACS[sc].name;
+  const scopeFacs = (sc) => sc === 'all' ? [0, 1, 2] : [sc];
+  const inScope = (t, sc) => sc === 'all' || t.f === sc;
+  const isDark = () => document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+
+  // ---------- data access (every number comes from rows) ----------
+  const inqByTxn = new Map([...NOV.inquiries, ...OCT.inquiries].map((q) => [q.txn, q]));
+  const rowsOf = (M, sc, d0 = 1, d1 = M.nd) => M.txns.filter((t) => inScope(t, sc) && t.d >= d0 && t.d <= d1);
+  const sum = (rs, k) => rs.reduce((a, t) => a + t[k], 0);
+  const visitRev = (rs) => sum(rs, 'paid') + sum(rs, 'tenantAmt');
+  const memberships = (M, sc) => scopeFacs(sc).reduce((a, i) => a + FACS[i].members[M.m] * FACS[i].memberPrice, 0);
+  const memberCount = (M, sc) => scopeFacs(sc).reduce((a, i) => a + FACS[i].members[M.m], 0);
+  const revenue = (M, sc, d0, d1) => visitRev(rowsOf(M, sc, d0, d1)) + (d0 <= 1 ? memberships(M, sc) : 0);
+  const spacesOf = (sc) => scopeFacs(sc).reduce((a, i) => a + FACS[i].spaces, 0);
+  const holidayDays = (M) => Object.entries(M.H).filter(([, v]) => v !== 'Thanksgiving week').map(([d]) => +d);
+
+  // occupancy: cars present at h:30, per day; partial day (today) excluded from averages
+  const occCache = {};
+  function presentGrid(M, fi) {
+    const key = M.m + '-' + fi; if (occCache[key]) return occCache[key];
+    const g = Array.from({ length: M.nd + 1 }, () => new Array(24).fill(0));
+    const add = (t) => { const a = Math.ceil((t.tin - 30) / 60), b = Math.ceil((t.tout - 30) / 60) - 1; for (let h = Math.max(0, a); h <= Math.min(23, b); h++) g[t.d][h]++; };
+    for (const t of M.txns) if (t.f === fi && t.status !== 'duplicate') add(t);
+    return (occCache[key] = g);
+  }
+  function occAvg(M, sc, dows, skipHolidays) {
+    const fis = scopeFacs(sc), sp = spacesOf(sc), hol = skipHolidays ? holidayDays(M) : [];
+    const days = []; for (let d = 1; d <= M.nd; d++) if (dows.includes(new Date(M.y, M.m, d).getDay()) && !hol.includes(d)) days.push(d);
+    return Array.from({ length: 24 }, (_, h) => days.reduce((a, d) => a + fis.reduce((b, fi) => b + presentGrid(M, fi)[d][h], 0), 0) / days.length / sp);
+  }
+  function hotRanges(sc, thr = 0.9) {
+    const out = [];
+    for (const fi of scopeFacs(sc)) for (const [name, dows] of [['weekdays', [1, 2, 3, 4, 5]], ['Saturdays', [6]], ['Sundays', [0]]]) {
+      const a = occAvg(NOV, fi, dows, true); let st = -1;
+      for (let h = 6; h <= 24; h++) { const hot = h < 24 && a[h] >= thr; if (hot && st < 0) st = h; if (!hot && st >= 0) { out.push({ fi, name, dows, from: st, to: h, peak: Math.max(...a.slice(st, h)) }); st = -1; } }
+    }
+    return out.sort((x, y) => y.peak - x.peak);
+  }
+  const peakOf = (sc) => { let best = { v: 0 }; for (const fi of scopeFacs(sc)) { const a = occAvg(NOV, fi, [1, 2, 3, 4, 5], true); a.forEach((v, h) => { if (v > best.v) best = { v, h, fi }; }); } return best; };
+  const peakAny = (sc) => { let best = { v: 0 }; for (const fi of scopeFacs(sc)) for (let d = 0; d < 7; d++) occAvg(NOV, fi, [d], true).forEach((v, h) => { if (v > best.v) best = { v, h, fi, dow: d }; }); return best; };
+  const weekdaysIn = (M, d0, d1) => { let n = 0; for (let d = d0; d <= d1; d++) { const w = new Date(M.y, M.m, d).getDay(); if (w > 0 && w < 6) n++; } return n; };
+  const presentAt = (M, sc, d, min) => M.txns.filter((t) => inScope(t, sc) && t.d === d && t.tin <= min && t.tout > min && t.status !== 'duplicate').length + (M.now && d === M.now.day ? M.parked.filter((t) => inScope(t, sc) && t.tin <= min).length : 0);
+
+  // ---------- row presentation ----------
+  const TYPE = { card: 'Card', member: 'Member', validated: 'Validated', event: 'Event', grace: 'Grace period' };
+  function statusOf(t) {
+    if (t.status === 'duplicate') return 'Duplicate, refunded';
+    if (t.status === 'recovered') return 'Paid on retry';
+    if (t.status === 'collections') return 'In collections';
+    if (t.status === 'refunded') return 'Refunded';
+    if (t.status === 'cb_won') return 'Dispute won';
+    if (t.status === 'cb_lost') return 'Dispute lost';
+    if (t.status === 'cb_pending') return 'Dispute pending';
+    if (t.type === 'validated') return 'Billed to tenant';
+    if (t.type === 'member') return 'Membership';
+    if (t.type === 'grace') return 'No charge';
+    return 'Paid';
+  }
+  function noteOf(t) {
+    const q = inqByTxn.get(t.id);
+    const parts = [];
+    if (t.status === 'duplicate') parts.push('Second charge for visit ' + t.dupOf + ', refunded automatically in ' + t.refundMin + ' min');
+    if (t.status === 'recovered') parts.push('Card declined at exit, paid on retry after ' + t.retryHrs + ' h');
+    if (t.status === 'collections') parts.push('Card declined at exit, not yet collected');
+    if (t.type === 'validated') parts.push('Validated by ' + FACS[t.f].tenants[t.tenant][0]);
+    if (t.type === 'grace') parts.push('Left within the 15-minute grace period');
+    if (t.type === 'event') parts.push('Event night, flat rate');
+    if (q) parts.push('Driver question: ' + q.reason + ' · ' + (q.status === 'Open' ? 'open' : q.outcome.toLowerCase()));
+    return parts.join(' · ');
+  }
+
+  // ---------- tooltip ----------
+  const tip = $('tip');
+  function showTip(e, build) {
+    tip.replaceChildren(); build(tip); tip.style.display = 'block';
+    let x, y; if (e.type !== 'focus' && e.clientX != null) { x = e.clientX; y = e.clientY; } else { const r = e.currentTarget.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top; }
+    const w = tip.offsetWidth, h = tip.offsetHeight; let l = x + 14, tp = y - h - 10;
+    if (l + w > innerWidth - 8) l = x - w - 14; if (tp < 8) tp = y + 18;
+    tip.style.left = l + 'px'; tip.style.top = tp + 'px';
+  }
+  const hideTip = () => { tip.style.display = 'none'; };
+  function bindTip(n, value, label) {
+    const b = (t) => { t.append(el('div', { class: 'tv' }, value)); if (label) t.append(el('div', { class: 'tl' }, label)); };
+    n.addEventListener('pointermove', (e) => showTip(e, b)); n.addEventListener('pointerleave', hideTip);
+    n.addEventListener('focus', (e) => showTip(e, b)); n.addEventListener('blur', hideTip);
+  }
+
+  // ---------- charts ----------
+  function vizColumns(v) {
+    const W = 640, H = 220, pl = 48, pr = 6, pt = 26, pb = 26, pw = W - pl - pr, ph = H - pt - pb;
+    const max = Math.max(...v.items.map((i) => i.value)) || 1;
+    const steps = [1, 2, 2.5, 5, 10]; const raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))); const step = steps.find((x) => x * mag >= raw) * mag; const top = Math.ceil(max / step) * step;
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': v.title });
+    for (let y = 0; y <= top + 1e-9; y += step) {
+      const yy = pt + ph - (y / top) * ph;
+      svg.append(s('line', { x1: pl, x2: W - pr, y1: yy, y2: yy, class: y === 0 ? 'baseline' : 'gridline' }));
+      svg.append(s('text', { x: pl - 8, y: yy + 4, 'text-anchor': 'end', class: 'tick' }, v.fmtAxis(y)));
+    }
+    const n = v.items.length, slot = pw / n, bw = Math.min(24, slot * 0.62), anyHl = v.items.some((i) => i.hl);
+    v.items.forEach((it, i) => {
+      const x = pl + i * slot + (slot - bw) / 2, h = Math.max(0, (it.value / top) * ph), y = pt + ph - h, r = Math.min(4, h);
+      const cls = 'bar' + (anyHl && !it.hl ? ' muted' : '') + (it.partial ? ' partial' : '');
+      svg.append(s('path', { d: `M${x},${pt + ph} L${x},${y + r} Q${x},${y} ${x + r},${y} L${x + bw - r},${y} Q${x + bw},${y} ${x + bw},${y + r} L${x + bw},${pt + ph} Z`, class: cls }));
+      if (it.label && (n <= 12 || i % v.every === 0)) svg.append(s('text', { x: x + bw / 2, y: H - 8, 'text-anchor': 'middle', class: 'tick' }, it.label));
+      if (it.callout) { svg.append(s('line', { x1: x + bw / 2, x2: x + bw / 2, y1: pt - 2, y2: y - 3, stroke: 'var(--ink2)', 'stroke-width': 1 })); svg.append(s('text', { x: x + bw / 2, y: pt - 6, 'text-anchor': 'middle', class: 'vlabel' }, it.callout)); }
+      else if (it.hl) svg.append(s('text', { x: x + bw / 2, y: y - 6, 'text-anchor': 'middle', class: 'vlabel' }, v.fmt(it.value)));
+      const hit = s('rect', { x: pl + i * slot, y: pt, width: slot, height: ph, class: 'hit', tabindex: '0' });
+      bindTip(hit, v.fmt(it.value), it.tip); svg.append(hit);
+    });
+    return svg;
+  }
+  function vizHbars(v) {
+    const max = Math.max(...v.items.map((i) => Math.abs(i.value))) || 1;
+    const box = el('div', { class: 'hbars', role: 'table', 'aria-label': v.title });
+    for (const it of v.items) {
+      const w = (Math.abs(it.value) / max) * 100;
+      const row = el('div', { class: 'hb-row', role: 'row', tabindex: '0' },
+        el('div', { class: 'hb-lab', role: 'rowheader' }, it.label, it.sub ? el('span', { class: 'hb-sub' }, ' ' + it.sub) : null),
+        el('div', { class: 'hb-track' }, el('div', { class: 'hb-bar ' + (it.kind || ''), style: `width:${Math.max(0.6, w)}%` })),
+        el('div', { class: 'hb-val', role: 'cell' }, it.display || v.fmt(it.value)));
+      if (it.tip) bindTip(row, it.display || v.fmt(it.value), it.tip);
+      box.append(row);
+    }
+    if (v.legend) box.append(el('div', { class: 'legend' }, v.legend.map(([c, t]) => el('span', { class: 'k' }, el('span', { class: 'sw ' + c }), t))));
+    return box;
+  }
+  function vizLine(v) {
+    const W = 640, H = 220, pl = 40, pr = 104, pt = 14, pb = 26, pw = W - pl - pr, ph = H - pt - pb, h0 = 6, h1 = 24;
+    const X = (h) => pl + ((h - h0) / (h1 - h0)) * pw, Y = (p) => pt + ph - Math.min(1, p) * ph;
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': v.title });
+    for (const p of [0, 0.25, 0.5, 0.75, 1]) { svg.append(s('line', { x1: pl, x2: pl + pw, y1: Y(p), y2: Y(p), class: p === 0 ? 'baseline' : 'gridline' })); svg.append(s('text', { x: pl - 8, y: Y(p) + 4, 'text-anchor': 'end', class: 'tick' }, pct(p))); }
+    for (let h = 6; h <= 24; h += 3) svg.append(s('text', { x: X(h), y: H - 8, 'text-anchor': 'middle', class: 'tick' }, hrs(h)));
+    const typ = v.typical.map(([h, p]) => `${X(h)},${Y(p)}`).join(' ');
+    svg.append(s('polyline', { points: typ, class: 'refline' }));
+    const lt = v.typical[v.typical.length - 1];
+    svg.append(s('text', { x: X(lt[0]) + 6, y: Y(lt[1]) + 4, class: 'endlabel' }, v.typicalLabel));
+    const tod = v.today.map(([h, p]) => `${X(h)},${Y(p)}`).join(' ');
+    svg.append(s('polyline', { points: tod, class: 'dataline' }));
+    const last = v.today[v.today.length - 1];
+    svg.append(s('circle', { cx: X(last[0]), cy: Y(last[1]), r: 5, class: 'enddot' }));
+    svg.append(s('text', { x: X(last[0]) + 10, y: Y(last[1]) - 8, class: 'endlabel strong' }, 'Now ' + pct(last[1])));
+    // hover columns
+    for (let h = 6; h < 24; h++) {
+      const t = v.typical.find((p) => p[0] === h + 0.5), d = v.today.find((p) => Math.abs(p[0] - (h + 0.5)) < 0.01);
+      const hit = s('rect', { x: X(h), y: pt, width: pw / 18, height: ph, class: 'hit', tabindex: '0' });
+      bindTip(hit, d ? 'Today ' + pct(d[1]) : 'Typical ' + pct(t ? t[1] : 0), hr(h) + '–' + hr(h + 1) + (d && t ? ' · typical ' + pct(t[1]) : ''));
+      svg.append(hit);
+    }
+    return svg;
+  }
+  const RAMP_L = ['#eef5fe', '#cce3fd', '#b6d5f8', '#9dc8f7', '#84b9f3', '#6aabf1', '#519ced', '#338ced', '#257de0', '#2370cd', '#1b64be', '#1757ac', '#0f4a96', '#0e3d7e'];
+  const RAMP_D = ['#1c232c', '#17263a', '#14304f', '#123a63', '#0f4a96', '#1757ac', '#1b64be', '#2370cd', '#257de0', '#338ced', '#519ced', '#6aabf1', '#84b9f3', '#b6d5f8'];
+  const ramp = (p) => { const R = isDark() ? RAMP_D : RAMP_L; return R[Math.min(R.length - 1, Math.floor(p * R.length))]; };
+  function vizHeat(v) {
+    const order = [1, 2, 3, 4, 5, 6, 0], H0 = 6, cols = 18, W = 640, pl = 38, pt = 4, ch = 22, cw = (W - pl) / cols, Hh = pt + ch * 7 + 22;
+    const svg = s('svg', { viewBox: `0 0 ${W} ${Hh}`, role: 'img', 'aria-label': v.title });
+    order.forEach((dow, ri) => {
+      svg.append(s('text', { x: pl - 8, y: pt + ri * ch + ch / 2 + 4, 'text-anchor': 'end', class: 'tick' }, DOW[dow]));
+      for (let c = 0; c < cols; c++) {
+        const h = H0 + c, p = v.grid[dow][h], x = pl + c * cw, y = pt + ri * ch;
+        const cell = s('rect', { x: x + 1, y: y + 1, width: cw - 2, height: ch - 2, rx: 3, fill: ramp(p), class: 'cell' });
+        bindTip(cell, pct(p) + ' full', DOWL[dow] + 's ' + hr(h) + '–' + hr(h + 1) + ', November average');
+        svg.append(cell);
+        if (p >= 0.9) svg.append(s('circle', { cx: x + cw / 2, cy: y + ch / 2, r: 2.6, class: 'hotdot' }));
+      }
+    });
+    for (let c = 0; c < cols; c += 3) svg.append(s('text', { x: pl + c * cw + cw / 2, y: Hh - 6, 'text-anchor': 'middle', class: 'tick' }, hrs(H0 + c)));
+    const wrap = el('div', null, svg, el('div', { class: 'legend' }, el('span', null, '0%'), el('span', { class: 'scale' }, ...(isDark() ? RAMP_D : RAMP_L).map((c) => el('span', { style: 'background:' + c }))), el('span', null, '100% full'), el('span', { class: 'k' }, '● 90%+ full')));
+    return wrap;
+  }
+  function vizSeg(v) {
+    const total = v.items.reduce((a, i) => a + i.value, 0) || 1;
+    const bar = el('div', { class: 'seg', role: 'img', 'aria-label': v.items.map((i) => i.label + ' ' + v.fmt(i.value)).join(', ') });
+    v.items.forEach((it) => { if (it.value <= 0) return; const sh = it.value / total; const b = el('div', { class: it.cls, style: `flex:${sh} 1 0` }, sh > 0.14 ? pct(sh) : ''); bindTip(b, v.fmt(it.value), it.label + ' · ' + pct(sh)); bar.append(b); });
+    return el('div', null, bar, el('div', { class: 'legend' }, v.items.map((i) => el('span', { class: 'k' }, el('span', { class: 'sw ' + i.cls }), i.label + ' · ' + v.fmt(i.value)))));
+  }
+  function vizTable(v) {
+    return el('div', { class: 'scrollx' }, el('table', { class: 'mini' }, el('thead', null, el('tr', null, v.cols.map((c, i) => el('th', { class: i ? 'num' : null }, c)))),
+      el('tbody', null, v.rows.map((r) => el('tr', null, r.map((c, i) => el('td', { class: i ? 'num' : null }, c)))))));
+  }
+  function tableOf(v) {
+    if (v.type === 'table') return null;
+    if (v.type === 'heat') return { cols: ['Day', ...Array.from({ length: 18 }, (_, c) => hrs(6 + c))], rows: [1, 2, 3, 4, 5, 6, 0].map((d) => [DOW[d], ...Array.from({ length: 18 }, (_, c) => pct(v.grid[d][6 + c]))]) };
+    if (v.type === 'line') return { cols: ['Hour', 'Today', v.typicalLabel], rows: v.typical.map(([h, p]) => { const d = v.today.find((q) => Math.abs(q[0] - h) < 0.01); return [hr(Math.floor(h)), d ? pct(d[1]) : '—', pct(p)]; }) };
+    return { cols: [v.itemHead || 'Item', v.valueHead || 'Value'], rows: v.items.map((i) => [i.label + (i.sub ? ' ' + i.sub : ''), i.display || v.fmt(i.value)]) };
+  }
+  function renderViz(v) {
+    const body = v.type === 'columns' ? vizColumns(v) : v.type === 'hbars' ? vizHbars(v) : v.type === 'line' ? vizLine(v) : v.type === 'heat' ? vizHeat(v) : v.type === 'seg' ? vizSeg(v) : vizTable(v);
+    const t = tableOf(v);
+    const wrap = el('figure', { class: 'viz' });
+    const head = el('figcaption', { class: 'viz-head' }, el('span', null, v.title));
+    const chartBox = el('div', { class: 'viz-body' }, body);
+    if (t) {
+      const tbl = el('div', { class: 'viz-table', hidden: true }, vizTable(t));
+      const btn = el('button', { class: 'ghost sm', type: 'button' }, 'Numbers');
+      btn.addEventListener('click', () => { const on = tbl.hidden; tbl.hidden = !on; chartBox.hidden = on; btn.textContent = on ? 'Chart' : 'Numbers'; });
+      head.append(btn); wrap.append(head, chartBox, tbl);
+    } else wrap.append(head, chartBox);
+    if (v.note) wrap.append(el('div', { class: 'viz-note' }, v.note));
+    return wrap;
+  }
+
+  // ---------- intents ----------
+  const weeks = () => { const w = []; for (let d = 1; d <= FULL_TO; d++) if (new Date(2026, 10, d).getDay() === 1 && d + 6 <= FULL_TO) w.push([d, d + 6]); return w; };
+  const range = (a, b) => MON[10] + ' ' + a + '–' + b;
+  const I = {};
+
+  I.overview = (sc) => {
+    const rn = revenue(NOV, sc, 1, FULL_TO), ro = revenue(OCT, sc, 1, FULL_TO), dd = (rn - ro) / ro;
+    const cars = rowsOf(NOV, sc, 1, FULL_TO).filter((t) => t.status !== 'duplicate').length, carsO = rowsOf(OCT, sc, 1, FULL_TO).length;
+    const text = [el('p', null, 'In November you brought in ', B(money(rn)), ', ', B(signPct(dd, 1)), ' vs Oct 1–30. That includes ', money(memberships(NOV, sc)), ' in memberships billed on the 1st.'),
+      el('p', null, num(cars) + ' cars parked, ' + signPct((cars - carsO) / carsO, 1) + ' vs Oct 1–30.')];
+    if (sc === 'all') {
+      const per = [0, 1, 2].map((i) => ({ i, n: revenue(NOV, i, 1, FULL_TO), o: revenue(OCT, i, 1, FULL_TO) })).map((x) => ({ ...x, d: (x.n - x.o) / x.o, ps: x.n / FACS[x.i].spaces }));
+      const top = [...per].sort((a, b) => b.ps - a.ps)[0], best = [...per].sort((a, b) => b.d - a.d)[0], worst = [...per].sort((a, b) => a.d - b.d)[0];
+      text.push(el('p', null, FACS[top.i].short + ' earns the most per space (' + money(top.ps) + '). ' + (best === top ? 'It also' : FACS[best.i].short) + (best.d >= 0 ? ' grew the most (' : ' held up best (') + signPct(best.d, 1) + '), and ' + FACS[worst.i].short + ' fell the most (' + signPct(worst.d, 1) + ').'));
+    }
+    if (rn < ro) {
+      const W = weeks().map(([a, b]) => visitRev(rowsOf(NOV, sc, a, b))), low = Math.min(...W), avgO = (W.reduce((a, b) => a + b, 0) - low) / (W.length - 1);
+      const wn = weekdaysIn(NOV, 1, FULL_TO), wo = weekdaysIn(OCT, 1, FULL_TO);
+      text.push(el('p', null, 'Why it\'s down: about ' + kmoney(avgO - low) + ' of the ' + kmoney(ro - rn) + ' gap is Thanksgiving week.' + (wn < wo ? ' The calendar explains part of the rest: Nov 1–30 has ' + wn + ' weekdays, and Oct 1–30 had ' + wo + '.' : '')));
+    }
+    const items = Array.from({ length: NOV.nd }, (_, i) => { const d = i + 1, rs = rowsOf(NOV, sc, d, d), dow = new Date(2026, 10, d).getDay(); return { label: 'Nov ' + d, value: visitRev(rs), tip: DOWL[dow] + ', Nov ' + d + (NOV.H[d] && NOV.H[d] !== 'Thanksgiving week' ? ' · ' + NOV.H[d] : '') }; });
+    items[25].callout = 'Thanksgiving';
+    return { text, viz: { type: 'columns', title: 'Daily visit revenue, November', items, every: 3, fmt: (v) => money(v), fmtAxis: (v) => v >= 1000 ? '$' + v / 1000 + 'K' : '$' + v, itemHead: 'Day', valueHead: 'Visit revenue', note: 'Driver payments plus tenant validations. Memberships are billed on the 1st and are not shown by day.' },
+      rows: { title: 'Every visit, Nov 1–30', list: rowsOf(NOV, sc), matches: 'Driver payments plus tenant validations for November = ' + money(visitRev(rowsOf(NOV, sc, 1, FULL_TO))) + '. Add memberships (' + money(memberships(NOV, sc)) + ') for the total above.' },
+      method: ['Added up what drivers paid and what tenants were billed for validations, per day.', 'Added monthly memberships billed on Nov 1.', 'Compared with the same days in October (Oct 1–30).'],
+      query: `SELECT visit_date, SUM(driver_paid + tenant_billed)\nFROM visits\nWHERE property IN (${scopeFacs(sc).map((i) => "'" + FACS[i].short + "'").join(', ')})\n  AND visit_date BETWEEN '2026-11-01' AND '2026-11-30'\nGROUP BY visit_date;`,
+      follow: [['Why was Thanksgiving week down?', 'weakWeek'], sc === 'all' ? ['Compare my properties', 'compare'] : ['How busy is it right now?', 'now'], ['What is my November payout?', 'payout']] };
+  };
+
+  I.weakWeek = (sc) => {
+    const W = weeks().map(([a, b]) => ({ a, b, v: visitRev(rowsOf(NOV, sc, a, b)) }));
+    const low = W.reduce((x, y) => (y.v < x.v ? y : x)), oth = W.filter((w) => w !== low), avg = oth.reduce((a, w) => a + w.v, 0) / oth.length;
+    const text = [el('p', null, 'The week of ' + range(low.a, low.b) + ' brought in ', B(money(low.v)), ', ', B(pct((avg - low.v) / avg) + ' below'), ' your average for the other full weeks (' + money(avg) + ').')];
+    if (low.a === 23) {
+      const tf = (a) => visitRev(rowsOf(NOV, sc, a + 3, a + 4));
+      const norm = oth.reduce((a2, w) => a2 + tf(w.a), 0) / oth.length, th = tf(low.a);
+      text.push(el('p', null, 'Thanksgiving (Thu Nov 26) and the day after explain most of it: those two days were ' + pct((norm - th) / norm) + ' below a normal Thursday and Friday.'));
+    }
+    if (sc === 'all') {
+      const per = [0, 1, 2].map((i) => { const lw = visitRev(rowsOf(NOV, i, low.a, low.b)); const ow = oth.reduce((a, w) => a + visitRev(rowsOf(NOV, i, w.a, w.b)), 0) / oth.length; return { i, d: (lw - ow) / ow, drop: ow - lw }; }).sort((a, b) => b.drop - a.drop);
+      const up = per.find((p) => p.d > 0);
+      text.push(el('p', null, FACS[per[0].i].short + ' drove most of the drop (' + signPct(per[0].d) + ') because office tenants were out.' + (up ? ' ' + FACS[up.i].short + ' was up ' + pct(up.d) + ' that week.' : '')));
+    }
+    const items = W.map((w) => ({ label: 'Week of Nov ' + w.a, value: w.v, hl: w === low, tip: range(w.a, w.b) }));
+    return { text, viz: { type: 'columns', title: 'Visit revenue by week (Mon–Sun)', items, fmt: (v) => money(v), fmtAxis: (v) => v === 0 ? '$0' : '$' + Math.round(v / 1000) + 'K', itemHead: 'Week', valueHead: 'Visit revenue' },
+      rows: { title: 'Visits, ' + range(low.a, low.b), list: rowsOf(NOV, sc, low.a, low.b), matches: 'Driver payments plus tenant validations = ' + money(low.v) + ', the number in the answer.' },
+      method: ['Split November into full Monday–Sunday weeks (Nov 2–29).', 'Found the lowest week and compared it with the average of the others.', 'Broke the gap down by day and by property.'],
+      query: `SELECT date_trunc('week', visit_date) AS week, property,\n       SUM(driver_paid + tenant_billed)\nFROM visits\nWHERE visit_date BETWEEN '2026-11-02' AND '2026-11-30'\nGROUP BY week, property;`,
+      follow: [['Was it the same last year?', 'lastYear'], ['Compare my properties', 'compare'], ['Where could we raise rates?', 'rates']] };
+  };
+
+  I.rates = (sc) => {
+    const hot = hotRanges(sc), pk = peakOf(sc), fi = hot.length ? hot[0].fi : pk.fi;
+    const text = [];
+    if (hot.length) {
+      text.push(el('p', null, 'These hours average ', B('90% full or more'), ', which means some drivers likely find no space or circle for one:'));
+      text.push(el('ul', null, hot.slice(0, 4).map((h) => el('li', null, B(FACS[h.fi].short + ', ' + h.name + ' ' + hr(h.from) + '–' + hr(h.to)), ', up to ' + pct(h.peak) + ' full'))));
+    } else text.push(el('p', null, 'No hour averages 90% full. The busiest is ' + FACS[pk.fi].short + ' on weekdays around ' + hr(pk.h) + ' (' + pct(pk.v) + ').'));
+    const quiet = scopeFacs(sc).filter((i) => Math.max(...occAvg(NOV, i, [0, 6], true)) < 0.3);
+    if (quiet.length) text.push(el('p', null, 'On the other end, ' + quiet.map((i) => FACS[i].short).join(' and ') + ' stays under 30% full on weekends. Event or neighborhood parking could use that space.'));
+    text.push(el('p', { class: 'muted' }, 'A rate change should be a test, not a guess: one property, a few weeks, watching occupancy, revenue and driver questions.'));
+    const h0 = hot.length ? hot[0] : { from: pk.h, to: pk.h + 1, dows: [1, 2, 3, 4, 5] };
+    const hol = holidayDays(NOV);
+    const list = NOV.txns.filter((t) => t.f === fi && t.d <= FULL_TO && h0.dows.includes(t.dow) && !hol.includes(t.d) && t.tin < h0.to * 60 && t.tout > h0.from * 60 && t.status !== 'duplicate');
+    return { text, viz: { type: 'heat', title: FACS[fi].name + ': how full, by weekday and hour', grid: [0, 1, 2, 3, 4, 5, 6].map((d) => occAvg(NOV, fi, [d], true)) },
+      rows: { title: 'Cars parked at ' + FACS[fi].short + ', ' + (h0.name || 'weekdays') + ' ' + hr(h0.from) + '–' + hr(h0.to), list, matches: num(list.length) + ' visits overlapped that window in November (holidays excluded).' },
+      method: ['Counted the cars inside each property at the half hour, from entry and exit times.', 'Averaged by weekday and hour for November, leaving out Thanksgiving and the day after.', 'Flagged hours at 90% of spaces or more.'],
+      query: `SELECT property, weekday, hour,\n       AVG(cars_present) / spaces AS occupancy\nFROM hourly_presence\nWHERE month = '2026-11' AND NOT is_holiday\nGROUP BY property, weekday, hour\nHAVING AVG(cars_present) / spaces >= 0.9;`,
+      follow: [['What would $2 more in those hours be worth?', 'rateSim', fi], ['How long do people stay?', 'stay'], ['What are drivers asking about?', 'drivers']] };
+  };
+
+  I.rateSim = (sc, fiArg) => {
+    const fi = fiArg != null ? fiArg : (hotRanges(sc)[0] || peakOf(sc)).fi;
+    const h = hotRanges(fi)[0] || { from: peakOf(fi).h - 2, to: peakOf(fi).h + 2, dows: [1, 2, 3, 4, 5], name: 'weekdays' };
+    const hol = holidayDays(NOV);
+    const list = NOV.txns.filter((t) => t.f === fi && t.d <= FULL_TO && h.dows.includes(t.dow) && !hol.includes(t.d) && t.type === 'card' && t.price > 0 && t.status !== 'duplicate' && t.tin >= h.from * 60 && t.tin < h.to * 60);
+    const n = list.length, avgP = list.reduce((a, t) => a + t.price, 0) / n;
+    const a = n * 2, b = n * 0.95 * 2 - n * 0.05 * avgP;
+    const text = [el('p', null, 'In November, ', B(num(n) + ' card-paying drivers'), ' entered ' + FACS[fi].short + ' on ' + h.name + ' between ' + hr(h.from) + ' and ' + hr(h.to) + ', paying ' + money(avgP, true) + ' on average.'),
+      el('p', null, 'Charging $2 more in that window would add about ', B(money(a) + ' a month'), ' if every one of them still parked. If 5% went elsewhere, it would add about ' + money(b) + '.'),
+      el('p', { class: 'muted' }, 'This is an estimate from one month. Members, validated visits and drivers who pay the daily max are unaffected. The real answer comes from a test.')];
+    return { text, viz: { type: 'hbars', title: 'Extra revenue per month from +$2 in busy hours', items: [{ label: 'If everyone still parks', value: a }, { label: 'If 5% go elsewhere', value: b }], fmt: (v) => money(v), itemHead: 'Scenario', valueHead: 'Extra per month' },
+      rows: { title: 'Card visits that would see the new rate', list, matches: num(n) + ' visits × $2 = ' + money(a) + '.' },
+      method: ['Found the window where ' + FACS[fi].short + ' averages 90%+ full.', 'Counted card-paying visits that started in that window, leaving out members, validations, grace-period exits and holidays.', 'Applied +$2 per visit, then a second case where 5% of those drivers leave and their payment is lost.'],
+      query: `SELECT COUNT(*) AS visits, AVG(price) AS avg_price\nFROM visits\nWHERE property = '${FACS[fi].short}' AND pay_type = 'card'\n  AND weekday IN (${h.dows.join(',')}) AND entry_hour BETWEEN ${h.from} AND ${h.to - 1}\n  AND visit_date BETWEEN '2026-11-01' AND '2026-11-30' AND NOT is_holiday;`,
+      follow: [['How long do people stay?', 'stay'], ['When does it fill up?', 'rates'], ['Compare my properties', 'compare']] };
+  };
+
+  I.dups = (sc) => {
+    const d = rowsOf(NOV, sc).filter((t) => t.status === 'duplicate'), med = median(d.map((t) => t.refundMin));
+    const orig = new Set(d.map((t) => t.dupOf));
+    const list = rowsOf(NOV, sc).filter((t) => t.status === 'duplicate' || orig.has(t.id));
+    const text = d.length ? [el('p', null, B(d.length + ' duplicate charge' + (d.length > 1 ? 's' : '')), ' in November, ', B(money(sum(d, 'price'), true)), ' in total. All were caught and refunded automatically, a median of ' + med + ' minutes after the charge. None led to a driver question or a dispute.'),
+      el('ul', null, d.map((t) => el('li', null, 'Nov ' + t.d + ', ' + clock(t.tout) + ' · ' + FACS[t.f].short + ' · plate ' + t.plate + ' · ' + money(t.price, true) + ' · refunded in ' + t.refundMin + ' min')))]
+      : [el('p', null, 'No duplicate charges at ' + scopeName(sc) + ' in November.')];
+    return { text, viz: null,
+      rows: { title: 'Duplicate charges and the visits they doubled', list, matches: d.length + ' duplicate rows, each next to the original visit it repeated.' },
+      method: ['Looked for two charges with the same plate, entry time and exit time.', 'Checked that the second charge was refunded, and how long that took.', 'Checked for driver questions or disputes on those visits.'],
+      query: `SELECT a.visit_id, b.charge_id, b.amount, b.refunded_at - b.charged_at\nFROM charges a JOIN charges b\n  ON a.plate = b.plate AND a.entry_at = b.entry_at\n AND a.exit_at = b.exit_at AND a.charge_id < b.charge_id;`,
+      follow: [['What went wrong in November?', 'issues'], ['How much did failed payments cost me?', 'failed'], ['What are drivers asking about?', 'drivers']] };
+  };
+
+  I.failed = (sc) => {
+    const rs = rowsOf(NOV, sc).filter((t) => t.status === 'recovered' || t.status === 'collections');
+    const rec = rs.filter((t) => t.status === 'recovered'), col = rs.filter((t) => t.status === 'collections');
+    const text = [el('p', null, B(num(rs.length) + ' cards were declined'), ' after the driver left (' + money(sum(rs, 'price')) + '). That is ' + pct(rs.length / rowsOf(NOV, sc).filter((t) => t.price > 0).length, 2) + ' of paid visits.'),
+      el('p', null, num(rec.length) + ' were paid on retry, a median of ' + median(rec.map((t) => t.retryHrs)) + ' hours later, so that money is in your revenue. ', B(num(col.length) + ' (' + money(sum(col, 'price')) + ') are in collections'), ' and are not counted until they are paid.')];
+    return { text, viz: { type: 'seg', title: 'Declined after exit, by outcome', items: [{ label: 'Paid on retry', value: sum(rec, 'price'), cls: 's1' }, { label: 'In collections', value: sum(col, 'price'), cls: 's2' }], fmt: (v) => money(v) },
+      rows: { title: 'Cards declined after exit', list: rs, matches: num(rs.length) + ' rows: ' + num(rec.length) + ' paid on retry, ' + num(col.length) + ' in collections.' },
+      method: ['Found charges declined at exit.', 'Followed each one through automatic retries.', 'Counted money as revenue only once it was collected.'],
+      query: `SELECT outcome, COUNT(*), SUM(amount)\nFROM charges\nWHERE first_attempt = 'declined'\n  AND charged_at >= '2026-11-01'\nGROUP BY outcome;`,
+      follow: [['Show every duplicate charge', 'dups'], ['What went wrong in November?', 'issues'], ['What is my November payout?', 'payout']] };
+  };
+
+  const DUP_OF = new Set([...NOV.txns, ...OCT.txns, ...DEC.txns].filter((t) => t.status === 'duplicate').map((t) => t.dupOf));
+  const isIssue = (t) => t.status !== 'ok' || inqByTxn.has(t.id) || DUP_OF.has(t.id);
+  function issueCounts(sc) {
+    const rs = rowsOf(NOV, sc), q = NOV.inquiries.filter((x) => inScope(x, sc));
+    const dup = rs.filter((t) => t.status === 'duplicate'), dec = rs.filter((t) => t.status === 'recovered' || t.status === 'collections'), col = rs.filter((t) => t.status === 'collections');
+    const cb = rs.filter((t) => t.status.startsWith('cb_')), cbp = rs.filter((t) => t.status === 'cb_pending'), open = q.filter((x) => x.status === 'Open');
+    return { rs, q, dup, dec, col, cb, cbp, open, total: rs.filter((t) => isIssue(t) && t.status !== 'duplicate').length, still: col.length + cbp.length + open.length };
+  }
+  I.issues = (sc) => {
+    const { rs, q, dup, dec, col, cb, cbp, open, total, still } = issueCounts(sc);
+    const rows = [
+      ['Duplicate charges', dup.length, 'All refunded automatically'],
+      ['Cards declined after exit', dec.length, col.length + ' still in collections'],
+      ['Card disputes', cb.length, cbp.length ? cbp.length + ' pending' : 'All closed'],
+      ['Driver questions', q.length, open.length ? open.length + ' open, from the last 2 days' : 'All answered'],
+    ];
+    const ids = new Set(q.map((x) => x.txn));
+    return { text: [el('p', null, B(num(total) + ' visits'), ' at ' + scopeName(sc) + ' had an issue in November. ', B(num(still) + ' are still open'), ', and none needs anything from you.'), el('p', { class: 'muted' }, 'A visit can count under more than one type, for example a declined card that also got a driver question. Each visit is one row you can open.')],
+      viz: { type: 'table', title: 'Issues in November', cols: ['Issue', 'Count', 'Status'], rows: rows.map((r) => [r[0], num(r[1]), r[2]]) },
+      rows: { title: 'Every visit with an issue', list: rs.filter(isIssue), matches: num(total) + ' visits, plus the duplicate charges themselves. Notes say what happened and how it was resolved.' },
+      method: ['Pulled every visit with a duplicate, declined card, dispute or driver question.', 'Grouped them by issue and status.'],
+      query: `SELECT issue_type, status, COUNT(*)\nFROM visit_issues\nWHERE month = '2026-11'\nGROUP BY issue_type, status;`,
+      follow: [['Show every duplicate charge', 'dups'], ['How much did failed payments cost me?', 'failed'], ['What are drivers asking about?', 'drivers']] };
+  };
+
+  I.compare = () => {
+    const data = [0, 1, 2].map((i) => {
+      const rs = rowsOf(NOV, i, 1, FULL_TO), rev = revenue(NOV, i, 1, FULL_TO), ro = revenue(OCT, i, 1, FULL_TO);
+      const paidVisits = rs.filter((t) => (t.type === 'card' || t.type === 'event') && t.price > 0);
+      const stays = rs.filter((t) => t.type === 'card' || t.type === 'validated').map((t) => t.stay);
+      return { i, rev, ps: rev / FACS[i].spaces, d: (rev - ro) / ro, pk: peakAny(i), stay: median(stays), tk: sum(paidVisits, 'price') / paidVisits.length };
+    });
+    const top = [...data].sort((a, b) => b.ps - a.ps)[0], full = [...data].sort((a, b) => b.pk.v - a.pk.v)[0];
+    return { text: [el('p', null, B(FACS[top.i].short), ' earns the most per space, ', B(money(top.ps)), ' in November. ' + (full === top ? 'It also gets the fullest' : FACS[full.i].short + ' gets the fullest') + ' (' + pct(full.pk.v) + ' on ' + DOWL[full.pk.dow] + 's around ' + hr(full.pk.h) + ').'),
+      el('p', null, data.filter((x) => x !== top).map((x) => FACS[x.i].short + ': ' + money(x.ps) + ' per space, ' + signPct(x.d, 1) + ' vs October, typical stay ' + dur(x.stay) + '.').join(' '))],
+      viz: { type: 'table', title: 'Nov 1–30 by property', cols: ['Property', 'Revenue', 'Per space', 'vs Oct 1–30', 'Peak occupancy', 'Typical stay', 'Avg card ticket'], rows: data.map((x) => [FACS[x.i].short, money(x.rev), money(x.ps), signPct(x.d, 1), pct(x.pk.v) + ' · ' + DOW[x.pk.dow] + ' ' + hr(x.pk.h), dur(x.stay), money(x.tk, true)]) },
+      rows: { title: 'Every visit at all properties, Nov 1–30', list: rowsOf(NOV, 'all', 1, FULL_TO), matches: 'Driver payments plus tenant validations = ' + money(visitRev(rowsOf(NOV, 'all', 1, FULL_TO))) + ', plus ' + money(memberships(NOV, 'all')) + ' in memberships.' },
+      method: ['Totaled revenue per property for Nov 1–30, memberships included.', 'Divided by spaces for a fair comparison across property sizes.', 'Took the fullest hour of the week, the median stay and the average card payment for each.'],
+      query: `SELECT property, SUM(revenue) / MAX(spaces) AS per_space,\n       PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY stay_minutes)\nFROM visits JOIN properties USING (property)\nWHERE visit_date BETWEEN '2026-11-01' AND '2026-11-30'\nGROUP BY property;`,
+      follow: [['Where could we raise rates?', 'rates'], ['How much are tenants validating?', 'validations'], ['What is my November payout?', 'payout']] };
+  };
+
+  I.payout = (sc) => {
+    const rs = rowsOf(NOV, sc), drv = sum(rs, 'paid'), ten = sum(rs, 'tenantAmt'), mem = memberships(NOV, sc), gross = drv + ten + mem;
+    const cardN = rs.filter((t) => (t.type === 'card' || t.type === 'event') && t.paid > 0).length + memberCount(NOV, sc);
+    const fees = (drv + mem) * 0.0245 + cardN * 0.12, opex = scopeFacs(sc).reduce((a, i) => a + FACS[i].opex, 0), net = gross - fees, mg = net * 0.06, pay = net - opex - mg;
+    const cbp = rs.filter((t) => t.status === 'cb_pending'), col = rs.filter((t) => t.status === 'collections');
+    return { text: [el('p', null, 'Your November payout is ', B(money(pay)), ' for ' + scopeName(sc) + '. The statement posted today, Dec 1, and the deposit lands Dec 10.'),
+      el('p', null, 'Not counted yet: ' + [cbp.length ? cbp.length + ' pending dispute' + (cbp.length > 1 ? 's' : '') + ' (' + money(sum(cbp, 'price'), true) + ')' : null, col.length ? col.length + ' charges in collections (' + money(sum(col, 'price')) + ')' : null].filter(Boolean).join(' and ') + '. If they resolve in your favor, they will be added to a later statement.')],
+      viz: { type: 'hbars', title: 'From revenue to payout, November', items: [{ label: 'Revenue', value: gross }, { label: 'Card processing fees', value: -fees, kind: 'ded' }, { label: 'Operating expenses', value: -opex, kind: 'ded' }, { label: 'Management fee (6%)', value: -mg, kind: 'ded' }, { label: 'Your payout', value: pay }], fmt: (v) => money(v), legend: [['s1', 'Total'], ['s2', 'Deduction']], itemHead: 'Step', valueHead: 'Amount' },
+      rows: { title: 'Every visit behind this payout, Nov 1–30', list: rs, matches: 'Driver payments ' + money(drv) + ' + tenant validations ' + money(ten) + ' + memberships ' + money(mem) + ' = revenue ' + money(gross) + '.' },
+      method: ['Added driver payments, tenant validations and memberships for November.', 'Subtracted card fees (2.45% + $0.12 a payment in this sample), operating expenses and the 6% management fee.', 'Left out pending disputes and charges in collections until they resolve.'],
+      query: `SELECT SUM(driver_paid) + SUM(tenant_billed) + SUM(memberships)\n       - SUM(card_fees) - SUM(opex) - mgmt_fee AS payout\nFROM partner_ledger\nWHERE partner = 'Harbor Point' AND month = '2026-11';`,
+      follow: [['How did November go?', 'overview'], ['How much did failed payments cost me?', 'failed'], ['Compare my properties', 'compare']] };
+  };
+
+  I.now = (sc) => {
+    const sp = spacesOf(sc), parked = DEC.parked.filter((t) => inScope(t, sc)), p = parked.length / sp, dn = DOWL[TODAY_DOW];
+    const same = []; for (let d = 1; d <= NOV.nd; d++) if (new Date(2026, 10, d).getDay() === TODAY_DOW) same.push(d);
+    const typNow = same.reduce((a, d) => a + presentAt(NOV, sc, d, NOW.min), 0) / same.length / sp;
+    const typ = occAvg(NOV, sc, [TODAY_DOW], false);
+    const today = []; for (let h = 6; h < 14; h++) today.push([h + 0.5, presentAt(DEC, sc, NOW.day, h * 60 + 30) / sp]); today.push([NOW.min / 60, p]);
+    const outToday = rowsOf(DEC, sc).filter((t) => t.status !== 'duplicate');
+    let fullUntil = null; for (let h = 14; h < 24; h++) if (typ[h] >= 0.9) fullUntil = h + 1;
+    const diff = p - typNow;
+    const text = [el('p', null, B(num(parked.length) + ' cars'), (sc === 'all' ? ' are parked across all properties' : ' are parked at ' + FACS[sc].short) + ' right now, ', B(pct(p) + ' full'), '. On a typical ' + dn + ' at this time it is ' + pct(typNow) + (Math.abs(diff) < 0.03 ? ', so today is normal.' : diff > 0 ? ', so today is busier than usual.' : ', so today is quieter than usual.')),
+      el('p', null, num(outToday.length) + ' cars have left so far today, paying ' + money(visitRev(outToday)) + '.' + (fullUntil ? ' Expect it to stay 90%+ full until about ' + hr(fullUntil) + '.' : ''))];
+    return { text, viz: { type: 'line', title: 'How full, today vs a typical ' + dn, today, typical: typ.slice(6, 24).map((v, i) => [6 + i + 0.5, v]), typicalLabel: 'Typical ' + dn },
+      rows: { title: 'Cars parked right now', list: parked, matches: num(parked.length) + ' cars still parked at 2:15 PM. Out time is blank until they leave.' },
+      method: ['Counted cars that entered and have not left yet.', 'Compared with the same time on ' + dn + 's in November.'],
+      query: `SELECT COUNT(*) FROM visits\nWHERE property IN (${scopeFacs(sc).map((i) => "'" + FACS[i].short + "'").join(', ')})\n  AND entry_at <= now() AND exit_at IS NULL;`,
+      follow: [['What are drivers asking about?', 'drivers'], ['When does it fill up?', 'rates'], ['How much are tenants validating?', 'validations']] };
+  };
+
+  I.drivers = (sc) => {
+    const q = NOV.inquiries.filter((x) => inScope(x, sc));
+    const by = {}; q.forEach((x) => { by[x.reason] = by[x.reason] || { n: 0, ref: 0 }; by[x.reason].n++; if (x.outcome === 'Refunded') by[x.reason].ref++; });
+    const items = Object.entries(by).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => ({ label: k, value: v.n, tip: v.ref ? v.ref + ' refunded' : 'No refunds', sub: v.ref ? '(' + v.ref + ' refunded)' : '' }));
+    const open = q.filter((x) => x.status === 'Open'), ans = q.filter((x) => x.days != null);
+    const short = by['Charged for a short stay'];
+    const text = [el('p', null, B(num(q.length) + ' drivers'), ' asked about a charge at ' + scopeName(sc) + ' in November. The most common topic: ', B(items[0] ? items[0].label.toLowerCase() : '—'), '.'),
+      el('p', null, num(ans.length) + ' were answered, ' + (() => { const m = median(ans.map((x) => x.days)); return m === 0 ? 'most of them the same day' : 'a median of ' + m + (m === 1 ? ' day' : ' days') + ' after they asked'; })() + '. ' + (open.length ? open.length + ' are open, all from the last two days.' : 'None are open.'))];
+    if (short) text.push(el('p', { class: 'muted' }, short.n + ' drivers asked why they were charged after a short stay. Showing the 15-minute grace period more clearly on signs and receipts could prevent most of those questions.'));
+    const ids = new Set(q.map((x) => x.txn));
+    return { text, viz: { type: 'hbars', title: 'Driver questions by topic', items, fmt: (v) => num(v), itemHead: 'Topic', valueHead: 'Questions' },
+      rows: { title: 'Visits drivers asked about', list: rowsOf(NOV, sc).filter((t) => ids.has(t.id)), matches: num(q.length) + ' questions, each linked to the visit it was about.' },
+      method: ['Matched each support question to the visit it was about.', 'Grouped by topic and outcome.'],
+      query: `SELECT topic, COUNT(*), SUM(refunded::int)\nFROM driver_questions q JOIN visits v USING (visit_id)\nWHERE v.property IN (${scopeFacs(sc).map((i) => "'" + FACS[i].short + "'").join(', ')})\nGROUP BY topic;`,
+      follow: [['How long do people stay?', 'stay'], ['Show every duplicate charge', 'dups'], ['How much are tenants validating?', 'validations']] };
+  };
+
+  I.validations = (sc) => {
+    const n = rowsOf(NOV, sc, 1, FULL_TO).filter((t) => t.type === 'validated'), o = rowsOf(OCT, sc, 1, FULL_TO).filter((t) => t.type === 'validated');
+    const key = (t) => t.f + ':' + t.tenant, agg = (rs) => { const m = {}; rs.forEach((t) => { m[key(t)] = (m[key(t)] || 0) + t.tenantAmt; }); return m; };
+    const an = agg(n), ao = agg(o);
+    const items = Object.entries(an).map(([k, v]) => { const [f, ti] = k.split(':').map(Number); return { label: FACS[f].tenants[ti][0], sub: sc === 'all' ? '· ' + FACS[f].short : '', value: v, d: (v - (ao[k] || 0)) / (ao[k] || 1) }; }).sort((a, b) => b.value - a.value);
+    items.forEach((i) => { i.tip = signPct(i.d) + ' vs Oct 1–30'; });
+    const tot = sum(n, 'tenantAmt'), totO = sum(o, 'tenantAmt'), grow = [...items].filter((i) => i.value > 300).sort((a, b) => b.d - a.d)[0];
+    return { text: [el('p', null, 'Tenants validated ', B(num(n.length) + ' visits'), ' in November, billed ', B(money(tot)), ' (' + signPct((tot - totO) / totO, 1) + ' vs October). Their visitors paid nothing at exit.'),
+      el('p', null, items[0].label + ' validates the most (' + money(items[0].value) + ').' + (grow ? ' ' + grow.label + ' grew the fastest (' + signPct(grow.d) + ').' : ''))],
+      viz: { type: 'hbars', title: 'Validations billed to each tenant, Nov 1–30', items, fmt: (v) => money(v), itemHead: 'Tenant', valueHead: 'Billed' },
+      rows: { title: 'Validated visits, Nov 1–30', list: n, matches: num(n.length) + ' validated visits, billed ' + money(tot) + ' to tenants.' },
+      method: ['Pulled visits validated by a tenant.', 'Totaled what each tenant is billed and compared with October.'],
+      query: `SELECT tenant, COUNT(*), SUM(tenant_billed)\nFROM visits\nWHERE pay_type = 'validated'\n  AND visit_date BETWEEN '2026-11-01' AND '2026-11-30'\nGROUP BY tenant ORDER BY 3 DESC;`,
+      follow: [['What are drivers asking about?', 'drivers'], ['How long do people stay?', 'stay'], ['Compare my properties', 'compare']] };
+  };
+
+  I.stay = (sc) => {
+    const rs = rowsOf(NOV, sc, 1, FULL_TO).filter((t) => t.type === 'card' || t.type === 'validated' || t.type === 'grace');
+    const B6 = [['Under 15 min', 0, 15], ['15–60 min', 15, 60], ['1–2 h', 60, 120], ['2–4 h', 120, 240], ['4–8 h', 240, 480], ['8 h+', 480, 1e9]];
+    const items = B6.map(([l, a, b]) => ({ label: l, value: rs.filter((t) => t.stay >= a && t.stay < b).length }));
+    items.forEach((i) => { i.tip = pct(i.value / rs.length) + ' of visits'; });
+    const mx = { 0: 32, 1: 18, 2: 28 }, atMax = rs.filter((t) => t.type === 'card' && t.price === mx[t.f]).length, card = rs.filter((t) => t.type === 'card').length;
+    const big = items.reduce((a, b) => (b.value > a.value ? b : a)); big.hl = true;
+    return { text: [el('p', null, 'The typical visit lasts ', B(dur(median(rs.map((t) => t.stay)))), '. The most common length is ', B(big.label), ' (' + pct(big.value / rs.length) + ' of visits).'),
+      el('p', null, pct(atMax / card) + ' of card-paying drivers hit the daily max, mostly all-day commuters. ' + pct(items[0].value / rs.length) + ' left within the free 15 minutes.')],
+      viz: { type: 'columns', title: 'Visits by length of stay, Nov 1–30', items, fmt: (v) => num(v), fmtAxis: (v) => v >= 1000 ? v / 1000 + 'K' : String(v), itemHead: 'Stay', valueHead: 'Visits', note: 'Card, validated and grace-period visits. Members and events excluded.' },
+      rows: { title: 'Card, validated and grace-period visits, Nov 1–30', list: rs, matches: num(rs.length) + ' visits.' },
+      method: ['Took exit time minus entry time for each visit.', 'Grouped into ranges and found the median.'],
+      query: `SELECT width_bucket(stay_minutes, ARRAY[15,60,120,240,480]) AS bucket, COUNT(*)\nFROM visits\nWHERE pay_type IN ('card','validated','grace')\n  AND visit_date BETWEEN '2026-11-01' AND '2026-11-30'\nGROUP BY bucket;`,
+      follow: [['Where could we raise rates?', 'rates'], ['What are drivers asking about?', 'drivers'], ['How did November go?', 'overview']] };
+  };
+
+  I.lastYear = () => ({ text: [el('p', null, B("I don't have data from before October 2026"), " in this workspace, so I can't compare with last year. I won't guess."), el('p', { class: 'muted' }, 'This is on purpose: when the data is not there, the assistant says so instead of making up a number. Once history is loaded, the same question would compare Thanksgiving week year over year.')],
+    viz: null, rows: null, method: ['Checked what data exists for this partner: October and November 2026.'], query: `SELECT MIN(visit_date) FROM visits WHERE partner = 'Harbor Point';\n-- 2026-10-01`, follow: [['Why was Thanksgiving week down?', 'weakWeek'], ['How did November go?', 'overview']] });
+
+  const FALLBACK = (q) => ({ text: [el('p', null, "I can't answer that one in this mock. It runs on scripted questions over sample data, so it only covers the topics below."), el('p', { class: 'muted' }, 'A real version would use a language model to turn any question into a query over the partner\'s own data, and show the rows and the query each time.')], viz: null, rows: null, method: null, query: null,
+    follow: [['How did November go?', 'overview'], ['When does it fill up?', 'rates'], ['What are drivers asking about?', 'drivers'], ['Show every duplicate charge', 'dups']] });
+
+  function route(text) {
+    const t = text.toLowerCase();
+    let fi = null; if (/cedar/.test(t)) fi = 0; else if (/lakeside|medical/.test(t)) fi = 1; else if (/alder|5th|fifth/.test(t)) fi = 2;
+    const R = [[/last year|year over year|2025|previous year/, 'lastYear'], [/duplicate|double|twice/, 'dups'], [/fail|declin|collection|unpaid|bounce/, 'failed'],
+      [/what if|\$\d|worth|raise.*by|increase.*by/, 'rateSim'], [/right now|currently|busy today|how busy|\bnow\b/, 'now'], [/rate|price|pricing|full|peak|busiest|occup|capacity/, 'rates'],
+      [/complain|question|driver|support|ticket/, 'drivers'], [/valid|tenant/, 'validations'], [/stay|how long|duration/, 'stay'], [/payout|deposit|net|fee|paid to/, 'payout'],
+      [/compare|which (property|garage)|best|worst|each (property|garage)|properties|garages/, 'compare'], [/wrong|issue|problem|error/, 'issues'], [/week|thanksgiving|holiday|down|drop|slow|weak|why/, 'weakWeek'],
+      [/month|november|how did|how are|doing|revenue|overview|summary|sales/, 'overview']];
+    for (const [re, id] of R) if (re.test(t)) return { id, fi };
+    return { id: null, fi };
+  }
+
+
+  // ---------- columns (shared by every table and download) ----------
+  const PARKED = new Set(DEC.parked);
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const COLS = [
+    { k: 'id', h: 'Visit', csv: 'visit_id', get: (r) => r.id, cls: 'mono' },
+    { k: 'date', h: 'Date', csv: 'date', get: (r) => MON[r.mo] + ' ' + r.d, raw: (r) => '2026-' + pad2(r.mo + 1) + '-' + pad2(r.d) },
+    { k: 'property', h: 'Property', csv: 'property', get: (r) => FACS[r.f].short },
+    { k: 'in', h: 'In', csv: 'entry_time', get: (r) => clock(r.tin) },
+    { k: 'out', h: 'Out', csv: 'exit_time', get: (r) => PARKED.has(r) ? 'Still parked' : clock(r.tout), raw: (r) => PARKED.has(r) ? '' : clock(r.tout) },
+    { k: 'stay', h: 'Stay', csv: 'stay_minutes', get: (r) => PARKED.has(r) ? dur(NOW.min - r.tin) + ' so far' : dur(r.stay), raw: (r) => PARKED.has(r) ? '' : r.stay },
+    { k: 'type', h: 'Type', csv: 'type', get: (r) => TYPE[r.type] },
+    { k: 'paid', h: 'Driver paid', csv: 'driver_paid', get: (r) => money(r.paid, true), raw: (r) => r.paid.toFixed(2), num: true },
+    { k: 'tenant', h: 'Tenant billed', csv: 'tenant_billed', get: (r) => r.tenantAmt ? money(r.tenantAmt, true) : '—', raw: (r) => r.tenantAmt.toFixed(2), num: true },
+    { k: 'status', h: 'Status', csv: 'status', get: statusOf },
+    { k: 'plate', h: 'Plate', csv: 'plate_masked', get: (r) => r.plate, cls: 'mono' },
+    { k: 'notes', h: 'Notes', csv: 'notes', get: noteOf, cls: 'note' },
+  ];
+  const DAILY_COLS = [
+    { k: 'date', h: 'Date', csv: 'date', get: (r) => MON[r.mo] + ' ' + r.d, raw: (r) => '2026-' + pad2(r.mo + 1) + '-' + pad2(r.d) },
+    { k: 'property', h: 'Property', csv: 'property', get: (r) => FACS[r.f].short },
+    { k: 'visits', h: 'Visits', csv: 'visits', get: (r) => num(r.visits), raw: (r) => r.visits, num: true },
+    { k: 'card', h: 'Card', csv: 'card_visits', get: (r) => num(r.card), raw: (r) => r.card, num: true },
+    { k: 'validated', h: 'Validated', csv: 'validated_visits', get: (r) => num(r.validated), raw: (r) => r.validated, num: true },
+    { k: 'member', h: 'Members', csv: 'member_visits', get: (r) => num(r.member), raw: (r) => r.member, num: true },
+    { k: 'event', h: 'Events', csv: 'event_visits', get: (r) => num(r.event), raw: (r) => r.event, num: true },
+    { k: 'paid', h: 'Driver paid', csv: 'driver_paid', get: (r) => money(r.paid, true), raw: (r) => r.paid.toFixed(2), num: true },
+    { k: 'tenant', h: 'Tenant billed', csv: 'tenant_billed', get: (r) => money(r.tenantAmt, true), raw: (r) => r.tenantAmt.toFixed(2), num: true },
+    { k: 'issues', h: 'Issues', csv: 'visits_with_issue', get: (r) => num(r.issues), raw: (r) => r.issues, num: true },
+  ];
+  const searchText = (t) => (t.id + ' ' + t.plate + ' ' + FACS[t.f].short + ' ' + TYPE[t.type] + ' ' + statusOf(t) + ' ' + noteOf(t)).toLowerCase();
+  function daily(rs) {
+    const m = new Map();
+    for (const t of rs) {
+      const k = t.d * 10 + t.f; let g = m.get(k);
+      if (!g) m.set(k, g = { mo: t.mo, d: t.d, f: t.f, visits: 0, card: 0, validated: 0, member: 0, event: 0, paid: 0, tenantAmt: 0, issues: 0 });
+      if (t.status !== 'duplicate') { g.visits++; if (t.type === 'card' || t.type === 'grace') g.card++; else g[t.type]++; }
+      g.paid += t.paid; g.tenantAmt += t.tenantAmt; if (isIssue(t)) g.issues++;
+    }
+    return [...m.values()].sort((a, b) => a.d - b.d || a.f - b.f);
+  }
+  function tableEl(cols, rows, flagFn) {
+    return el('table', { class: 'rows' }, el('thead', null, el('tr', null, cols.map((c) => el('th', { class: c.num ? 'num' : null }, c.h)))),
+      el('tbody', null, rows.map((r) => el('tr', { class: flagFn && flagFn(r) ? 'flag' : null }, cols.map((c) => el('td', { class: [c.num ? 'num' : '', c.cls || ''].join(' ').trim() || null }, c.get(r)))))));
+  }
+  function download(cols, rows, name) {
+    const esc = (v) => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : v;
+    const lines = [cols.map((c) => c.csv).join(',')].concat(rows.map((r) => cols.map((c) => esc(c.raw ? c.raw(r) : c.get(r))).join(',')));
+    const a = el('a', { href: URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })), download: name }); document.body.append(a); a.click(); a.remove();
+  }
+  const visitCount = (rs) => { const d = rs.filter((t) => t.status === 'duplicate').length; return el('span', null, B(num(rs.length - d)), ' visits' + (d ? ' (plus ' + d + ' refunded duplicate charge' + (d > 1 ? 's' : '') + ')' : '')); };
+  const slug = (sc) => sc === 'all' ? 'all-properties' : FACS[sc].id;
+
+  // ---------- sheets (drawers) ----------
+  let lastFocus = null;
+  function openSheet(id) { lastFocus = document.activeElement; $(id).hidden = false; document.body.classList.add('locked'); const c = $(id).querySelector('.close'); if (c) c.focus(); }
+  function closeSheet(id) { $(id).hidden = true; if (!document.querySelector('.drawer:not([hidden])')) document.body.classList.remove('locked'); if (lastFocus) lastFocus.focus(); }
+  document.querySelectorAll('.drawer').forEach((d) => { d.querySelector('.shade').addEventListener('click', () => closeSheet(d.id)); d.querySelector('.close').addEventListener('click', () => closeSheet(d.id)); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const open = [...document.querySelectorAll('.drawer:not([hidden])')].pop(); if (open) closeSheet(open.id); } });
+
+  // rows drawer
+  const dd = { list: [], filtered: [], page: 0, q: '', sc: 'all', title: '' };
+  const PAGE = 50;
+  function openData(spec, sc) {
+    dd.list = spec.list; dd.sc = sc; dd.q = ''; dd.page = 0; dd.title = spec.title; $('ddSearch').value = '';
+    $('ddTitle').textContent = spec.title; $('ddScope').textContent = scopeName(sc) + ' · sample data';
+    $('ddMatch').textContent = spec.matches || '';
+    ddFilter(); openSheet('drawer');
+  }
+  function ddFilter() { const q = dd.q.trim().toLowerCase(); dd.filtered = q ? dd.list.filter((t) => searchText(t).includes(q)) : dd.list; dd.page = 0; ddDraw(); }
+  function ddDraw() {
+    const rs = dd.filtered, a = dd.page * PAGE, cols = COLS.filter((c) => dd.sc === 'all' || c.k !== 'property');
+    $('ddStats').replaceChildren(visitCount(rs), el('span', null, 'Drivers paid ', B(money(sum(rs, 'paid'), true))), el('span', null, 'Tenants billed ', B(money(sum(rs, 'tenantAmt'), true))));
+    $('ddTable').replaceChildren(tableEl(cols, rs.slice(a, a + PAGE), isIssue));
+    $('ddPage').textContent = rs.length ? (a + 1) + '–' + Math.min(a + PAGE, rs.length) + ' of ' + num(rs.length) : 'No visits match';
+    $('ddPrev').disabled = dd.page === 0; $('ddNext').disabled = a + PAGE >= rs.length;
+  }
+  $('ddSearch').addEventListener('input', (e) => { dd.q = e.target.value; ddFilter(); });
+  $('ddPrev').addEventListener('click', () => { dd.page--; ddDraw(); });
+  $('ddNext').addEventListener('click', () => { dd.page++; ddDraw(); });
+  // ---------- contact ----------
+  let refNo = 1042;
+  function openContact(topic, context) {
+    $('cTopic').selectedIndex = topic || 0; $('cMsg').value = ''; $('cAttach').checked = true;
+    $('cContext').textContent = context || ((state.role === 'asset' ? 'Asset manager' : 'Property manager') + ' view · ' + scopeName(state.scope));
+    $('contactForm').hidden = false; $('contactDone').hidden = true; openSheet('contact');
+  }
+  $('contactForm').addEventListener('submit', (e) => {
+    e.preventDefault(); const attached = $('cAttach').checked;
+    $('contactForm').hidden = true; $('contactDone').hidden = false;
+    $('contactDone').replaceChildren(el('p', null, B('Sent to your account team.'), ' Reference HP-' + (refNo++) + '.'), el('p', { class: 'muted sm' }, 'You will get a reply by email' + (attached ? ', and your account team can see the view you attached.' : '.')), el('p', { class: 'muted sm' }, 'Demo only: nothing was actually sent.'));
+  });
+  $('helpLink').addEventListener('click', () => openContact(0));
+  $('ddReport').addEventListener('click', () => openContact(1, 'Data: ' + dd.title + ' · ' + scopeName(dd.sc) + (dd.q ? ' · search "' + dd.q + '"' : '')));
+  $('ddCsv').addEventListener('click', () => download(COLS, dd.filtered, 'harbor-point-sample-' + dd.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.csv'));
+
+  // ---------- state ----------
+  const state = { role: 'asset', scope: 'all', current: null };
+  const ROLE = {
+    asset: { greet: "Here's how November went.", chips: [['How did November go?', 'overview'], ['Why was Thanksgiving week down?', 'weakWeek'], ['Where could we raise rates?', 'rates'], ['What is my November payout?', 'payout'], ['Compare my properties', 'compare'], ['Show every duplicate charge', 'dups']] },
+    pm: { greet: "Here's your property today.", chips: [['How busy is it right now?', 'now'], ['What are drivers asking about?', 'drivers'], ['How much are tenants validating?', 'validations'], ['When does it fill up?', 'rates'], ['How long do people stay?', 'stay'], ['What went wrong in November?', 'issues']] },
+  };
+  const DEFS = [
+    ['Revenue', 'What drivers paid, plus what tenants are billed for validations, plus monthly memberships (billed on the 1st). Refunds, lost disputes and charges still in collections are not included.'],
+    ['Visit', 'One vehicle entering and leaving a property, recorded by camera. A duplicate charge is not a second visit.'],
+    ['Cars parked', 'Visits that ended in the period, from camera entry and exit records.'],
+    ['Occupancy', 'Cars inside at the half hour divided by spaces, averaged for each weekday and hour. Thanksgiving and the day after are left out of averages.'],
+    ['Issue', 'A visit with a duplicate charge, a card declined at exit, a card dispute or a driver question.'],
+    ['Paid on retry', 'A card declined at exit that was charged successfully on a later automatic retry.'],
+    ['In collections', 'A card declined at exit that has not been collected yet. It is not counted as revenue until it is.'],
+    ['Validation', 'A visit paid by a tenant (a clinic, shop or office). The driver pays nothing; the tenant is billed monthly.'],
+    ['Grace period', 'Visits under 15 minutes are free.'],
+    ['Payout', 'Revenue less card processing fees, operating expenses and the management fee. Final after the month closes.'],
+    ['Plates', 'Plates are partly masked everywhere: on screen, in downloads and in anything a connected tool receives.'],
+  ];
+  const DEF = Object.fromEntries(DEFS);
+
+  // ---------- metric cards ----------
+  const hourRange = (h) => { const ap = (x) => (x % 24 < 12 ? 'AM' : 'PM'), h12 = (x) => (x % 12 === 0 ? 12 : x % 12); return ap(h) === ap(h + 1) ? h12(h) + '–' + h12(h + 1) + ' ' + ap(h) : hr(h) + '–' + hr(h + 1); };
+  const vsOct = (d) => (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d * 100).toFixed(1) + '% vs Oct';
+  function metricCards() {
+    const sc = state.scope, box = $('metrics'); box.replaceChildren();
+    $('metricsCap').textContent = state.role === 'asset' ? 'November, compared with October 1–30' : 'Live as of 2:15 PM today · driver questions and validations are for November';
+    const card = (label, value, sub, tone, def, rows, q, id) => {
+      const info = el('button', { class: 'info', type: 'button', 'aria-label': 'How ' + label.toLowerCase() + ' is counted' }, 'i');
+      bindTip(info, label, def);
+      box.append(el('div', { class: 'metric' },
+        el('div', { class: 'm-top' }, el('span', { class: 'm-l' }, label), info),
+        el('div', { class: 'm-v' }, value), el('div', { class: 'm-s ' + (tone || '') }, sub),
+        el('div', { class: 'm-act' },
+          el('button', { class: 'mini', type: 'button', onclick: () => openData(rows, sc) }, '⊞ View data'),
+          el('button', { class: 'mini ai', type: 'button', onclick: () => ask(q, id) }, '✦ Ask'))));
+    };
+    const hol = holidayDays(NOV);
+    if (state.role === 'asset') {
+      const rn = revenue(NOV, sc, 1, FULL_TO), ro = revenue(OCT, sc, 1, FULL_TO), d = (rn - ro) / ro;
+      const rs = rowsOf(NOV, sc, 1, FULL_TO), carsL = rs.filter((t) => t.status !== 'duplicate'), co = rowsOf(OCT, sc, 1, FULL_TO).length;
+      const pk = peakAny(sc), is = issueCounts(sc);
+      const pkRows = NOV.txns.filter((t) => t.f === pk.fi && t.d <= FULL_TO && t.dow === pk.dow && !hol.includes(t.d) && t.tin <= pk.h * 60 + 30 && t.tout > pk.h * 60 + 30 && t.status !== 'duplicate');
+      card('Revenue', kmoney(rn), vsOct(d), d >= 0 ? 'up' : 'down', DEF['Revenue'] + ' Today is left out until the day is over.',
+        { title: 'Visits, Nov 1–30', list: rs, matches: 'Driver payments ' + money(sum(rs, 'paid')) + ' + tenant validations ' + money(sum(rs, 'tenantAmt')) + ' + memberships ' + money(memberships(NOV, sc)) + ' = ' + money(rn) + '.' }, 'How did November go?', 'overview');
+      card('Visits', num(carsL.length), vsOct((carsL.length - co) / co), carsL.length >= co ? 'up' : 'down', DEF['Cars parked'],
+        { title: 'Visits, Nov 1–30', list: carsL, matches: num(carsL.length) + ' visits, one row each.' }, 'How long do people stay?', 'stay');
+      card('Peak occupancy', pct(pk.v), FACS[pk.fi].short + ' · ' + DOW[pk.dow] + ' ' + hourRange(pk.h), '', DEF['Occupancy'],
+        { title: 'Cars inside ' + FACS[pk.fi].short + ' at ' + clock(pk.h * 60 + 30) + ' on ' + DOWL[pk.dow] + 's', list: pkRows, matches: num(pkRows.length) + ' cars across the November ' + DOWL[pk.dow] + 's counted. Divided by days and ' + FACS[pk.fi].spaces + ' spaces = ' + pct(pk.v) + '.' }, 'Where could we raise rates?', 'rates');
+      const issueRows = is.rs.filter(isIssue);
+      card('Issues', num(is.total), num(is.still) + ' open · none need action', '', DEF['Issue'],
+        { title: 'Visits with an issue', list: issueRows, matches: 'One row per affected visit. Notes say what happened and how it was resolved.' }, 'What went wrong in November?', 'issues');
+    } else {
+      const sp = spacesOf(sc), parked = DEC.parked.filter((t) => inScope(t, sc)), out = rowsOf(DEC, sc).filter((t) => t.status !== 'duplicate');
+      const openQ = NOV.inquiries.filter((x) => inScope(x, sc) && x.status === 'Open'), openIds = new Set(openQ.map((x) => x.txn));
+      const v = rowsOf(NOV, sc, 1, FULL_TO).filter((t) => t.type === 'validated');
+      card('Parked now', num(parked.length), pct(parked.length / sp) + ' of ' + num(sp) + ' spaces', '', 'Cars that entered and have not left yet, as of 2:15 PM.', { title: 'Cars parked right now', list: parked, matches: num(parked.length) + ' cars still parked.' }, 'How busy is it right now?', 'now');
+      card('Exits today', num(out.length), money(visitRev(out)) + ' collected', '', 'Cars that left today, and what they and tenants paid.', { title: 'Visits that ended today', list: out, matches: num(out.length) + ' visits, ' + money(visitRev(out), true) + ' paid or billed.' }, 'How busy is it right now?', 'now');
+      const allQ = NOV.inquiries.filter((x) => inScope(x, sc)), qIds = new Set(allQ.map((x) => x.txn));
+      card('Driver questions', num(allQ.length), openQ.length ? openQ.length + ' open, from the last 2 days' : 'All answered', '', 'Questions from drivers about a charge, each linked to the visit it was about.', { title: 'Visits drivers asked about', list: rowsOf(NOV, sc).filter((t) => qIds.has(t.id)), matches: num(allQ.length) + ' questions, each linked to its visit. ' + (openQ.length ? openQ.length + ' still open.' : 'All answered.') }, 'What are drivers asking about?', 'drivers');
+      card('Validations', money(sum(v, 'tenantAmt')), num(v.length) + ' visits', '', DEF['Validation'], { title: 'Validated visits, Nov 1–30', list: v, matches: num(v.length) + ' visits, ' + money(sum(v, 'tenantAmt')) + ' billed to tenants.' }, 'How much are tenants validating?', 'validations');
+    }
+  }
+
+  // ---------- worth knowing ----------
+  function feed() {
+    const sc = state.scope, items = [];
+    const add = (tag, h, sub, q, id, p) => { const r = I[id](sc === 'all' && p != null ? 'all' : sc, p); items.push({ tag, h, sub, q, id, p, rows: r.rows }); };
+    if (state.role === 'pm') { const sp = spacesOf(sc), n = DEC.parked.filter((t) => inScope(t, sc)).length; add('Right now', num(n) + ' cars inside, ' + pct(n / sp) + ' full', 'Compared with a typical ' + DOWL[TODAY_DOW] + ' afternoon.', 'How busy is it right now?', 'now'); }
+    if (state.role === 'asset') {
+      const W = weeks().map(([a, b]) => ({ a, b, v: visitRev(rowsOf(NOV, sc, a, b)) })), low = W.reduce((x, y) => (y.v < x.v ? y : x)), avg = W.filter((w) => w !== low).reduce((a, w) => a + w.v, 0) / (W.length - 1);
+      let sub = 'Thursday and Friday account for most of it.';
+      if (sc === 'all') { const per = [0, 1, 2].map((i) => { const lw = visitRev(rowsOf(NOV, i, low.a, low.b)), ow = W.filter((w) => w !== low).reduce((a, w) => a + visitRev(rowsOf(NOV, i, w.a, w.b)), 0) / (W.length - 1); return { i, drop: ow - lw }; }).sort((a, b) => b.drop - a.drop); sub = 'Mostly ' + FACS[per[0].i].short + ', where office tenants were out.'; }
+      add('Last week', 'Thanksgiving week came in ' + pct((avg - low.v) / avg) + ' below normal', sub, 'Why was Thanksgiving week down?', 'weakWeek');
+    }
+    const hot = hotRanges(sc)[0];
+    if (hot) add('Pricing', FACS[hot.fi].short + ' is ' + pct(hot.peak) + ' full ' + hot.name + ' ' + hr(hot.from) + '–' + hr(hot.to), 'Drivers may be circling for a space. Worth a rate test?', 'What would $2 more in those hours be worth?', 'rateSim', hot.fi);
+    const d = rowsOf(NOV, sc).filter((t) => t.status === 'duplicate');
+    if (d.length) add('Fixed', d.length + ' duplicate charge' + (d.length > 1 ? 's' : '') + ' caught and refunded', 'Refunded in minutes, before any driver asked.', 'Show every duplicate charge', 'dups');
+    $('feed').replaceChildren(...items.slice(0, 3).map((it) => el('div', { class: 'feed-item' }, el('div', { class: 'f-tag' }, it.tag), el('div', { class: 'f-h' }, it.h), el('div', { class: 'f-s' }, it.sub),
+      el('div', { class: 'f-act' }, it.rows ? el('button', { class: 'mini', type: 'button', onclick: () => openData(it.rows, sc) }, '⊞ View data') : null, el('button', { class: 'mini ai', type: 'button', onclick: () => ask(it.q, it.id, it.p) }, '✦ Ask about this')))));
+  }
+
+  // ---------- ask (one answer at a time) ----------
+  function chips() { $('chips').replaceChildren(...ROLE[state.role].chips.map(([q, id]) => el('button', { class: 'chip', type: 'button', onclick: () => ask(q, id) }, q))); }
+  let askSeq = 0;
+  function ask(q, id, param) {
+    let sc = state.scope, rid = id, p = param;
+    if (!rid) { const r = route(q); rid = r.id; if (r.fi != null) sc = r.fi; }
+    if (rid === 'rateSim' && p == null && sc !== 'all') p = sc;
+    const seq = ++askSeq;
+    state.current = { q, sc, pending: true };
+    renderAnswer();
+    $('askPanel').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    setTimeout(() => { if (seq !== askSeq) return; state.current = { q, sc, res: rid && I[rid] ? I[rid](sc, p) : FALLBACK(q) }; renderAnswer(); }, 480);
+  }
+  function renderAnswer() {
+    const box = $('answer'), e = state.current;
+    if (!e) {
+      box.replaceChildren(el('div', { class: 'empty' }, el('b', null, 'Answers show their work.'), ' Each one comes with the data behind it and the query that produced the numbers. Rather check it yourself? Every number above opens its data, and you can download anything on the right or below.'));
+      return;
+    }
+    const card = el('article', { class: 'answer' });
+    const close = el('button', { class: 'x', type: 'button', 'aria-label': 'Clear answer' }, '×');
+    close.addEventListener('click', () => { state.current = null; renderAnswer(); });
+    card.append(el('div', { class: 'q-line' }, el('span', { class: 'q-text' }, e.q), el('span', { class: 'q-scope' }, scopeName(e.sc)), close));
+    if (e.pending) { card.append(el('div', { class: 'thinking' }, el('span', { class: 'spark' }, '✦'), 'Reading ' + num(rowsOf(NOV, e.sc).length) + ' visits and checking the math…')); box.replaceChildren(card); return; }
+    const r = e.res;
+    card.append(el('div', { class: 'ai-label' }, '✦ Written by AI. Numbers calculated from your data. Check the data and the query below.'));
+    card.append(el('div', { class: 'a-text' }, r.text));
+    if (r.viz) card.append(renderViz(r.viz));
+    const actions = el('div', { class: 'a-actions' });
+    if (r.rows) {
+      actions.append(el('button', { class: 'btn primary', type: 'button', onclick: () => openData(r.rows, e.sc) }, '⊞ View the data'));
+      actions.append(el('button', { class: 'btn', type: 'button', onclick: () => download(COLS, r.rows.list, 'harbor-point-sample-answer-rows.csv') }, '⬇ Download'));
+    }
+    let how = null;
+    if (r.method) {
+      how = el('div', { class: 'how', hidden: true }, el('ol', null, r.method.map((m) => el('li', null, m))), r.query ? el('pre', null, r.query) : null, el('div', { class: 'muted sm' }, 'The numbers come from this query, not from the AI. The AI only writes the sentences around them.'));
+      const b = el('button', { class: 'btn', type: 'button', 'aria-expanded': 'false' }, 'How I got this');
+      b.addEventListener('click', () => { how.hidden = !how.hidden; b.setAttribute('aria-expanded', String(!how.hidden)); b.classList.toggle('on', !how.hidden); });
+      actions.append(b);
+    }
+    card.append(actions); if (how) card.append(how);
+    card.append(el('div', { class: 'a-report' }, el('button', { class: 'quiet-link', type: 'button', onclick: () => openContact(1, 'Answer to "' + e.q + '" · ' + scopeName(e.sc)) }, 'Report a problem with this answer')));
+    if (r.follow) card.append(el('div', { class: 'follow' }, el('span', { class: 'muted sm' }, 'Ask next'), r.follow.map(([q, id, p]) => el('button', { class: 'chip sm', type: 'button', onclick: () => ask(q, id, p != null ? p : undefined) }, q))));
+    box.replaceChildren(card);
+  }
+
+  // ---------- quick downloads ----------
+  function quickDownloads() {
+    const sc = state.scope, all = rowsOf(NOV, sc), dl = daily(all), iss = all.filter(isIssue);
+    const row = (label, meta, fn) => el('button', { class: 'dl-row', type: 'button', onclick: fn }, el('span', { class: 'dl-ic', 'aria-hidden': 'true' }, '⬇'), el('span', { class: 'dl-t' }, label, el('span', { class: 'dl-m' }, meta)));
+    $('quickDl').replaceChildren(
+      row('Every visit, Nov 1–30', 'CSV · ' + num(all.filter((t) => t.status !== 'duplicate').length) + ' visits', () => download(COLS, all, 'harbor-point-sample-visits-' + slug(sc) + '-2026-11.csv')),
+      row('Daily totals by property', 'CSV · one line per day and property', () => download(DAILY_COLS, dl, 'harbor-point-sample-daily-' + slug(sc) + '-2026-11.csv')),
+      row('Visits with an issue', 'CSV · ' + num(iss.filter((t) => t.status !== 'duplicate').length) + ' visits' + (iss.some((t) => t.status === 'duplicate') ? ' and their duplicate charges' : ''), () => download(COLS, iss, 'harbor-point-sample-issues-' + slug(sc) + '-2026-11.csv')));
+  }
+
+  // ---------- explorer ----------
+  const TYPES = [['card', 'Card'], ['validated', 'Validated'], ['member', 'Member'], ['event', 'Event'], ['grace', 'Grace period']];
+  const ex = { from: 1, to: NOV.nd, types: new Set(TYPES.map((t) => t[0])), issues: false, q: '', level: 'visits', cols: new Set(COLS.map((c) => c.k)), page: 0 };
+  const PRESETS = [['All of November', 1, 30], ['Last 7 days', 24, 30], ['Thanksgiving week', 23, 29], ['Nov 30', 30, 30]];
+  function exRows() { const q = ex.q.trim().toLowerCase(); return NOV.txns.filter((t) => inScope(t, state.scope) && t.d >= ex.from && t.d <= ex.to && ex.types.has(t.type) && (!ex.issues || isIssue(t)) && (!q || searchText(t).includes(q))); }
+  function exCols() { return ex.level === 'daily' ? DAILY_COLS : COLS.filter((c) => ex.cols.has(c.k)); }
+  function exInit() {
+    const f = $('exFrom'), t = $('exTo');
+    for (let d = 1; d <= NOV.nd; d++) { f.append(el('option', { value: d }, 'Nov ' + d)); t.append(el('option', { value: d }, 'Nov ' + d)); }
+    f.addEventListener('change', () => { ex.from = +f.value; if (ex.to < ex.from) ex.to = ex.from; exDraw(true); });
+    t.addEventListener('change', () => { ex.to = +t.value; if (ex.from > ex.to) ex.from = ex.to; exDraw(true); });
+    $('exPresets').replaceChildren(...PRESETS.map(([l, a, b]) => el('button', { class: 'chip sm', type: 'button', 'data-a': a, 'data-b': b, onclick: () => { ex.from = a; ex.to = b; exDraw(true); } }, l)));
+    $('exTypes').replaceChildren(...TYPES.map(([k, l]) => { const cb = el('input', { type: 'checkbox', checked: true }); cb.addEventListener('change', () => { cb.checked ? ex.types.add(k) : ex.types.delete(k); exDraw(true); }); return el('label', null, cb, ' ' + l); }));
+    $('exCols').replaceChildren(...COLS.map((c) => { const cb = el('input', { type: 'checkbox', checked: true }); cb.addEventListener('change', () => { cb.checked ? ex.cols.add(c.k) : ex.cols.delete(c.k); if (!ex.cols.size) { ex.cols.add(c.k); cb.checked = true; } exDraw(false); }); return el('label', null, cb, ' ' + c.h); }));
+    document.querySelectorAll('input[name=lvl]').forEach((r) => r.addEventListener('change', () => { ex.level = r.value; $('exColsWrap').hidden = ex.level === 'daily'; $('exSearch').disabled = ex.level === 'daily'; exDraw(true); }));
+    $('exIssues').addEventListener('change', (e) => { ex.issues = e.target.checked; exDraw(true); });
+    $('exSearch').addEventListener('input', (e) => { ex.q = e.target.value; exDraw(true); });
+    $('exPrev').addEventListener('click', () => { ex.page--; exDraw(false); });
+    $('exNext').addEventListener('click', () => { ex.page++; exDraw(false); });
+    $('exCsv').addEventListener('click', () => { const rs = exRows(); download(exCols(), ex.level === 'daily' ? daily(rs) : rs, 'harbor-point-sample-' + (ex.level === 'daily' ? 'daily' : 'visits') + '-' + slug(state.scope) + '-nov' + ex.from + '-' + ex.to + '.csv'); });
+    $('exApi').addEventListener('click', () => { const b = $('exApiBox'); b.hidden = !b.hidden; $('exApi').setAttribute('aria-expanded', String(!b.hidden)); exDraw(false); });
+  }
+  const EXP = 25;
+  function exDraw(resetPage) {
+    if (resetPage) ex.page = 0;
+    $('exFrom').value = ex.from; $('exTo').value = ex.to;
+    document.querySelectorAll('#exPresets .chip').forEach((c) => c.classList.toggle('sel', +c.dataset.a === ex.from && +c.dataset.b === ex.to));
+    const raw = exRows(), rows = ex.level === 'daily' ? daily(raw) : raw, cols = exCols(), a = ex.page * EXP;
+    $('exStats').replaceChildren(ex.level === 'daily' ? el('span', null, B(num(rows.length)), ' daily totals') : visitCount(raw), el('span', null, 'Drivers paid ', B(money(sum(raw, 'paid'), true))), el('span', null, 'Tenants billed ', B(money(sum(raw, 'tenantAmt'), true))), el('span', null, 'Properties: ', B(scopeName(state.scope)), ' (change at the top)'));
+    $('exTable').replaceChildren(rows.length ? tableEl(cols, rows.slice(a, a + EXP), ex.level === 'daily' ? null : isIssue) : el('div', { class: 'empty' }, 'No visits match these filters.'));
+    $('exPage').textContent = rows.length ? 'Showing ' + (a + 1) + '–' + Math.min(a + EXP, rows.length) + ' of ' + num(rows.length) + '. The download includes all of them.' : '';
+    $('exPrev').disabled = ex.page === 0; $('exNext').disabled = a + EXP >= rows.length;
+    if (!$('exApiBox').hidden) {
+      const g = scopeFacs(state.scope).map((i) => FACS[i].id).join(','), types = [...ex.types].join(','), from = '2026-11-' + pad2(ex.from), to = '2026-11-' + pad2(ex.to);
+      const fields = ex.level === 'daily' ? '' : '\n  &fields=' + cols.map((c) => c.csv).join(',');
+      const api = 'GET https://api.example.com/partner/v1/' + (ex.level === 'daily' ? 'daily-totals' : 'visits') + '\n  ?properties=' + g + '&from=' + from + '&to=' + to + '\n  &types=' + types + '&issues_only=' + ex.issues + (ex.q && ex.level !== 'daily' ? '&search=' + encodeURIComponent(ex.q) : '') + fields + '\nAuthorization: Bearer <read-only key for Harbor Point>';
+      const mcp = (ex.level === 'daily' ? 'get_daily_totals' : 'list_visits') + '({\n  properties: [' + scopeFacs(state.scope).map((i) => '"' + FACS[i].short + '"').join(', ') + '],\n  from: "' + from + '", to: "' + to + '",\n  types: [' + [...ex.types].map((t) => '"' + t + '"').join(', ') + '],\n  issues_only: ' + ex.issues + (ex.q && ex.level !== 'daily' ? ',\n  search: "' + ex.q.replace(/"/g, '') + '"' : '') + '\n})';
+      $('exApiBox').replaceChildren(el('div', { class: 'api-col' }, el('div', { class: 'api-h' }, 'From a BI or accounting tool (API)'), el('pre', null, api)), el('div', { class: 'api-col' }, el('div', { class: 'api-h' }, 'From an AI assistant (MCP tool call)'), el('pre', null, mcp)),
+        el('div', { class: 'muted sm api-note' }, 'Concept. Same filters, same ' + num(rows.length) + ' results, same definitions as this table. Read-only, Harbor Point properties only, plates masked, and every request is logged.'));
+    }
+  }
+
+  // ---------- connect panel ----------
+  function renderConnect() {
+    const sc = 0, rn = revenue(NOV, sc, 1, FULL_TO), ro = revenue(OCT, sc, 1, FULL_TO), rs = rowsOf(NOV, sc, 1, FULL_TO);
+    const cars = rs.filter((t) => t.status !== 'duplicate').length;
+    const call = 'get_summary({\n  property: "Cedar Plaza",\n  from: "2026-11-01", to: "2026-11-30",\n  compare_to: "2026-10-01/2026-10-30"\n})';
+    const result = JSON.stringify({ property: 'Cedar Plaza', period: '2026-11-01/2026-11-30', revenue: Math.round(rn), driver_payments: Math.round(sum(rs, 'paid')), tenant_validations: Math.round(sum(rs, 'tenantAmt')), memberships: memberships(NOV, sc), visits: cars, revenue_change_vs_compare: +((rn - ro) / ro).toFixed(3), revenue_definition: 'driver payments + tenant validations + memberships', source: 'list_visits with the same filters returns these ' + num(cars) + ' visits' }, null, 2);
+    const opt = (title, status, text, extra) => el('div', { class: 'opt' }, el('div', { class: 'opt-h' }, el('b', null, title), el('span', { class: 'pill ' + (status === 'In this concept' ? 'on' : '') }, status)), el('div', { class: 'muted sm' }, text), extra || null);
+    const go = el('button', { class: 'btn sm', type: 'button', onclick: () => { closeSheet('connect'); $('explorer').scrollIntoView({ behavior: 'smooth' }); } }, 'Open the data explorer');
+    const tools = [['get_summary', 'Revenue, visits and change for a property and date range'], ['list_visits', 'Visit rows with the same filters and columns as the explorer'], ['get_daily_totals', 'Daily totals by property'], ['get_occupancy', 'How full each property is, by weekday and hour'], ['list_issues', 'Duplicates, declines, disputes and driver questions, with status'], ['get_definitions', 'How every number is counted, so tools use our definitions']];
+    const log = [['Today 1:02 PM', 'Power BI (Accounting)', 'get_daily_totals', '90 rows'], ['Today 11:40 AM', 'AI assistant (Asset management)', 'get_summary', '1 result'], ['Today 11:40 AM', 'AI assistant (Asset management)', 'get_definitions', '1 result'], ['Sun 9:15 PM', 'Scheduled email (Owner report)', 'list_visits', '7,108 rows']];
+    $('connectBody').replaceChildren(
+      el('p', null, 'Get Harbor Point data out of this page and into the tools your team already uses. Start with a download, or connect a tool once and let it pull data when it needs to.'),
+      el('div', { class: 'opts' },
+        opt('Download files', 'In this concept', 'Any table on this page as CSV, for Excel, Google Sheets or your accounting system.', go),
+        opt('Scheduled delivery', 'Concept', 'A CSV or PDF emailed on a schedule, such as every Monday to accounting and on the 1st to owners.'),
+        opt('API for BI and accounting tools', 'Concept', 'Connect Excel, Power BI, Tableau, Yardi or MRI to the same rows and definitions as this page.'),
+        opt('AI assistant (MCP)', 'Concept', 'Connect any AI assistant that supports MCP. It can answer questions and draft owner updates from your live data.')),
+      el('h3', null, 'What a connected tool can see'),
+      el('ul', { class: 'checklist' }, ['Read-only. Nothing can be changed or charged.', 'Harbor Point properties only. A property manager\'s key sees only their property.', 'Plates are masked, the same as on this page.', 'Our definitions come with the data, so every tool counts revenue the same way.', 'Every request is logged below, and you can turn a connection off at any time.'].map((t) => el('li', null, t))),
+      el('p', { class: 'muted sm' }, 'A worked example of an AI assistant using this connection is on the page, under "Connect your own tools and AI".'),
+      el('h3', null, 'Tools the MCP server offers'),
+      el('table', { class: 'mini' }, el('tbody', null, tools.map(([n, d]) => el('tr', null, el('td', { class: 'mono' }, n), el('td', null, d))))),
+      el('h3', null, 'Access log (sample)'),
+      el('table', { class: 'mini' }, el('thead', null, el('tr', null, ['When', 'Connected tool', 'Request', 'Returned'].map((h) => el('th', null, h)))), el('tbody', null, log.map((r) => el('tr', null, r.map((c, i) => el('td', { class: i === 2 ? 'mono' : null }, c)))))));
+  }
+  function renderDefs() { $('defsBody').replaceChildren(el('dl', { class: 'defs' }, DEFS.flatMap(([k, v]) => [el('dt', null, k), el('dd', null, v)]))); }
+
+  // ---------- proof trail (last closed month) ----------
+  function trailStats(sc) {
+    const rs = rowsOf(NOV, sc), visits = rs.filter((t) => t.status !== 'duplicate'), col = rs.filter((t) => t.status === 'collections');
+    const n = (k) => visits.filter((t) => k.includes(t.type) && t.status !== 'collections').length;
+    const drv = sum(rs, 'paid'), ten = sum(rs, 'tenantAmt'), mem = memberships(NOV, sc);
+    const cardN = rs.filter((t) => (t.type === 'card' || t.type === 'event') && t.paid > 0).length + memberCount(NOV, sc);
+    const fees = (drv + mem) * 0.0245 + cardN * 0.12, settled = drv + mem - fees, net = settled + ten;
+    const opex = scopeFacs(sc).reduce((a, i) => a + FACS[i].opex, 0), mg = net * 0.06, payout = net - opex - mg;
+    return { rs, visits, col, card: n(['card']), grace: n(['grace']), validated: n(['validated']), member: n(['member']), event: n(['event']), drv, ten, mem, fees, settled, net, opex, mg, payout };
+  }
+  function renderTrail() {
+    const sc = state.scope, T = trailStats(sc), multi = sc === 'all';
+    const step = (n, label, value, detail, spec) => el('div', { class: 'tstep' },
+      el('div', { class: 'tn' }, n + '. ' + label), el('div', { class: 'tv' }, value), el('div', { class: 'td' }, detail),
+      el('button', { class: 'mini', type: 'button', onclick: () => openData(spec, sc) }, '⊞ View data'));
+    const arrow = () => el('div', { class: 'tarrow', 'aria-hidden': 'true' }, '→');
+    $('trail').replaceChildren(
+      el('div', { class: 'trail-head' }, el('div', null, el('h2', null, 'November key metrics'), el('div', { class: 'sec-sub' }, 'Data as of Dec 1'))),
+      el('div', { class: 'tsteps' },
+        step(1, 'Exits recorded', num(T.visits.length), 'Every vehicle the cameras saw leave ' + (multi ? 'your 3 properties' : FACS[sc].short) + '.', { title: 'November visits', list: T.visits, matches: num(T.visits.length) + ' visits, one line each, with entry and exit times from the cameras.' }), arrow(),
+        step(2, 'Paid or billed', num(T.card + T.validated + T.member + T.event), num(T.card) + ' card · ' + num(T.validated) + ' validated · ' + num(T.member) + ' member · ' + num(T.event) + ' event. The other ' + num(T.grace) + ' exits were free (under 15 min), and ' + num(T.col.length) + ' are in collections.', { title: 'November visits paid or billed', list: T.visits.filter((t) => t.type !== 'grace' && t.status !== 'collections'), matches: num(T.card + T.validated + T.member + T.event) + ' visits paid by card, validated by a tenant, covered by a membership or paid at an event. Free exits (' + num(T.grace) + ') and visits in collections (' + num(T.col.length) + ', ' + money(sum(T.col, 'price')) + ') are left out.' }), arrow(),
+        step(3, 'Settled by card processor', money(T.settled), 'Card payments and memberships, after refunds, lost disputes and ' + money(T.fees) + ' in fees. Tenant validations (' + money(T.ten) + ') are invoiced.', { title: 'November payments', list: T.rs.filter((t) => t.paid > 0), matches: 'Driver payments ' + money(T.drv, true) + ' + memberships ' + money(T.mem) + ' − card fees ' + money(T.fees, true) + ' = ' + money(T.settled, true) + ' settled.' }), arrow(),
+        step(4, multi ? 'Payout, deposited Dec 10' : 'Share of the Dec 10 payout', money(T.payout), 'After operating expenses (' + money(T.opex) + ') and the 6% management fee (' + money(T.mg) + ').', { title: 'November visits behind the payout', list: T.visits, matches: 'Settled ' + money(T.settled, true) + ' + validations ' + money(T.ten, true) + ' − expenses ' + money(T.opex) + ' − management fee ' + money(T.mg, true) + ' = ' + money(T.payout, true) + '.' })));
+  }
+
+  // ---------- connect section on the page ----------
+  function renderAI() {
+    const sc = state.scope, multi = sc === 'all';
+    let user, call, result, reply, match;
+    if (state.role === 'asset') {
+      const rn = revenue(NOV, sc, 1, FULL_TO), ro = revenue(OCT, sc, 1, FULL_TO), rs = rowsOf(NOV, sc, 1, FULL_TO), cars = rs.filter((t) => t.status !== 'duplicate').length;
+      const per = scopeFacs(sc).map((i) => { const a = revenue(NOV, i, 1, FULL_TO), b = revenue(OCT, i, 1, FULL_TO); return { i, d: (a - b) / b }; }).sort((a, b) => a.d - b.d);
+      user = 'How did ' + (multi ? 'my properties' : FACS[sc].short) + ' do in November, compared with October?';
+      call = 'get_summary({\n  property: ' + (multi ? '"all"' : '"' + FACS[sc].short + '"') + ',\n  from: "2026-11-01", to: "2026-11-30",\n  compare_to: "2026-10-01/2026-10-30"\n})';
+      result = JSON.stringify({ property: multi ? 'all (3)' : FACS[sc].short, revenue: Math.round(rn), change_vs_compare: +((rn - ro) / ro).toFixed(3), visits: cars, change_by_property: multi ? Object.fromEntries(per.map((p) => [FACS[p.i].short, +p.d.toFixed(3)])) : undefined, definition: 'revenue = driver payments + tenant validations + memberships', source: 'list_visits returns the ' + num(cars) + ' visits behind this' }, null, 2);
+      reply = (multi ? 'Your three properties' : FACS[sc].short) + ' brought in ' + money(rn) + ' in November, ' + (rn < ro ? 'down ' : 'up ') + pct(Math.abs((rn - ro) / ro), 1) + ' on the same days in October, across ' + num(cars) + ' visits.' + (multi ? ' ' + FACS[per[0].i].short + ' fell the most (' + signPct(per[0].d, 1) + ').' : '') + ' Want the weekly breakdown?';
+      match = 'Same ' + kmoney(rn) + ' as the Revenue card above.';
+    } else {
+      const sp = spacesOf(sc), parked = DEC.parked.filter((t) => inScope(t, sc)).length, dn = DOWL[TODAY_DOW];
+      const same = []; for (let d = 1; d <= NOV.nd; d++) if (new Date(2026, 10, d).getDay() === TODAY_DOW) same.push(d);
+      const typ = same.reduce((a, d) => a + presentAt(NOV, sc, d, NOW.min), 0) / same.length / sp, p = parked / sp;
+      user = 'How busy is ' + FACS[sc].short + ' right now?';
+      call = 'get_occupancy({\n  property: "' + FACS[sc].short + '",\n  at: "now",\n  compare_to: "typical ' + dn + '"\n})';
+      result = JSON.stringify({ property: FACS[sc].short, as_of: '2026-12-01 14:15', parked_now: parked, spaces: sp, occupancy: +p.toFixed(2), ['typical_' + dn.toLowerCase() + '_same_time']: +typ.toFixed(2), source: 'list_visits returns the ' + num(parked) + ' cars still parked' }, null, 2);
+      reply = num(parked) + ' cars are parked at ' + FACS[sc].short + ', ' + pct(p) + ' full. A typical ' + dn + ' at this time is ' + pct(typ) + (p > typ + 0.03 ? ', so it is busier than usual.' : p < typ - 0.03 ? ', so it is quieter than usual.' : ', so today is normal.');
+      match = 'Same ' + num(parked) + ' as the Parked now card above.';
+    }
+    $('aiConvo').replaceChildren(
+      el('div', { class: 'c-user' }, el('span', { class: 'c-who' }, (state.role === 'asset' ? 'Asset manager' : 'Property manager') + ', in their own AI assistant'), user),
+      el('div', { class: 'c-tool' }, el('span', { class: 'c-who' }, 'The assistant calls the Harbor Point MCP server'), el('pre', null, call)),
+      el('div', { class: 'c-tool' }, el('span', { class: 'c-who' }, 'The server returns, calculated from the same visits as this page'), el('pre', null, result)),
+      el('div', { class: 'c-ai' }, el('span', { class: 'c-who' }, 'The assistant replies'), reply),
+      el('div', { class: 'c-match' }, match));
+  }
+
+  // ---------- wiring ----------
+  function statusLine() {
+    $('statusLine').replaceChildren(el('span', { class: 'live', 'aria-hidden': 'true' }), 'Data as of Tue, Dec 1, 2:15 PM · November closed with ' + num(rowsOf(NOV, state.scope).filter((t) => t.status !== 'duplicate').length) + ' visits · statement posted Dec 1 · ', el('button', { class: 'linkish', type: 'button', onclick: () => openSheet('defs') }, 'How we count'));
+  }
+  function setRole(role) {
+    state.role = role;
+    document.querySelectorAll('.seg-btn').forEach((b) => b.setAttribute('aria-pressed', b.dataset.role === role));
+    const sel = $('scopeSel'); sel.replaceChildren();
+    if (role === 'asset') sel.append(el('option', { value: 'all' }, 'All properties'));
+    FACS.forEach((f, i) => sel.append(el('option', { value: i }, f.name)));
+    state.scope = role === 'asset' ? 'all' : 0; sel.value = String(state.scope);
+    refresh();
+  }
+  function refresh() {
+    $('greet').textContent = 'Good afternoon. ' + ROLE[state.role].greet;
+    $('askInput').placeholder = state.role === 'asset' ? 'Ask anything about your properties…' : 'Ask anything about ' + FACS[state.scope].short + '…';
+    state.current = null;
+    statusLine(); renderTrail(); metricCards(); feed(); chips(); renderAnswer(); quickDownloads(); renderAI(); exDraw(true);
+  }
+  document.querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => setRole(b.dataset.role)));
+  $('scopeSel').addEventListener('change', (e) => { state.scope = e.target.value === 'all' ? 'all' : +e.target.value; refresh(); });
+  $('askForm').addEventListener('submit', (e) => { e.preventDefault(); const v = $('askInput').value.trim(); if (!v) return; $('askInput').value = ''; ask(v); });
+  $('connectBtn').addEventListener('click', () => openSheet('connect'));
+  $('aiOptions').addEventListener('click', () => openSheet('connect'));
+  $('aiExplorer').addEventListener('click', () => { const b = $('exApiBox'); if (b.hidden) $('exApi').click(); $('explorer').scrollIntoView({ behavior: 'smooth' }); });
+  $('notesBtn').addEventListener('click', () => openSheet('notes'));
+  const tb = $('themeBtn'), lab = () => { tb.textContent = isDark() ? 'Light mode' : 'Dark mode'; };
+  tb.addEventListener('click', () => { document.documentElement.dataset.theme = isDark() ? 'light' : 'dark'; lab(); renderAnswer(); });
+  lab(); exInit(); renderConnect(); renderDefs();
+  const qs = new URLSearchParams(location.search);
+  setRole(qs.get('role') === 'pm' ? 'pm' : 'asset');
+  if (qs.get('panel')) openSheet(qs.get('panel'));
+  window.__ask = ask; window.__openData = openData; window.__I = I; window.__state = state;
+})();
+
+</script>
+</body>
+</html>
